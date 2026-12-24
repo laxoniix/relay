@@ -14,7 +14,7 @@ function switchScreen(i, variant) {
   const name =
     current.textContent +
     (variant ? " · " + variant.selectedOptions[0].textContent : "");
-  const file = (variant?.value || current.dataset.img) + ".png";
+  const file = "preview/" + (variant?.value || current.dataset.img) + ".webp";
   frame.src = file;
   frame.alt = "Teleforge desktop · " + name;
   $("#position").textContent = $("#caption").textContent = name;
