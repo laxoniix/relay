@@ -13,7 +13,7 @@ Write a post, choose the bot, and decide when it goes out.</p>
 
 ![Relay on macOS showing a sample channel](docs/channel.png)
 
-**Relay 0.2 · Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
+**Relay 0.2.1 · Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
 
 ## Get started
 
@@ -32,6 +32,16 @@ npm start
 4. Try a private test channel first. Write a text post and choose **Publish now** or **Schedule**. For a recurring post, open **Automations**.
 
 Already running another bot service? Publishing works without taking over updates. Relay does not replace an existing webhook. Turn on **Settings → Bots → Receive updates** only if no webhook or other polling client is using the bot. Telegram delivers pending updates to one consumer.
+
+## Start with a template
+
+Open **Templates** or **Automations → Browse templates**. No bot is required to explore the library, edit a copy or save a paused workflow.
+
+![Relay template library](docs/templates.png)
+
+- **Workflows** includes a news roundup, feed translation, morning digest draft, student resources, welcomes, support replies, launch alerts and website updates. Feed examples use NASA’s public RSS feed. Change the source, estimate and destination before enabling.
+- **Messages** includes six editable starters for news, classes, events, releases, questions and schedule changes.
+- **My messages** keeps your own saved text separate. Choosing a built-in template never overwrites it or publishes a post.
 
 ## Build an automation
 

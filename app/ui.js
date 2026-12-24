@@ -367,19 +367,6 @@ function inboxView() {
       .join("")
   );
 }
-function templatesView() {
-  return (
-    heading("templates", b("template", "template", "primary")) +
-    (ui.templates
-      .map((x, i) =>
-        panel(
-          "<div dir=auto class=copy>" + h(x) + "</div>",
-          row(b("use", "use", "", i), b("remove", "remove", "quiet", i)),
-        ),
-      )
-      .join("") || panel(note("none")))
-  );
-}
 function connect() {
   modal(
     "connectNow",
@@ -471,6 +458,7 @@ async function action(a, id) {
       navTo("channels");
       break;
     case "nav":
+      if (id === "templates") libraryTab = 0;
       state = await call("read");
       navTo(id);
       break;
@@ -621,6 +609,16 @@ async function action(a, id) {
           }[a],
         });
       break;
+    case "libraryTab":
+      libraryTab = +id;
+      render();
+      break;
+    case "starterFlow":
+      startStudio(instantiate(+id), "simple");
+      break;
+    case "starterMessage":
+      useCopy(localCopy(starterMessages[+id][1]));
+      break;
     case "template":
       modal("template", text("body"), b("save", "saveText", "primary"));
       break;
@@ -629,6 +627,7 @@ async function action(a, id) {
       ui.templates.unshift(val("body"));
       save();
       if (page === "templates" && !$("#channel")) {
+        libraryTab = 2;
         close();
         render();
       }
@@ -642,7 +641,7 @@ async function action(a, id) {
       }
       break;
     case "use":
-      compose(false, ui.templates[+id]);
+      useCopy(ui.templates[+id]);
       break;
     case "check":
     case "sync":

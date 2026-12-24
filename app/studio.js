@@ -65,6 +65,7 @@ function flowHome() {
     heading(
       "flows",
       row(
+        b(lib("library"), "nav", "", "templates"),
         b("importFlow"),
         b("schedule", "schedule"),
         b("create", "newFlow", "primary"),

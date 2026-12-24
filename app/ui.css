@@ -1098,3 +1098,48 @@ dialog:has(#flowPrompt) textarea {
 .studio .pair {
   align-items: stretch;
 }
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr));
+  gap: var(--gap);
+}
+.catalog .starter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.starter h2 {
+  font-size: 1.14em;
+}
+.starter p,
+.starter .copy {
+  font-size: 0.97em;
+  color: var(--sub);
+  line-height: 1.5;
+}
+.starter > .row:last-child {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.starter .usesAI:before {
+  content: "";
+  display: inline-block;
+  background: var(--accent);
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+.libTabs {
+  width: fit-content;
+  gap: 3px;
+  padding: 3px;
+  background: var(--field);
+  border-radius: 10px;
+}
+.libTabs button {
+  padding: 7px 12px;
+  font-size: 13px;
+}
