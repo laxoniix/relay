@@ -1,6 +1,6 @@
 {
   "name": "relay-telegram-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A local-first Telegram channel desk for desktop",
   "author": "laxoniix",
@@ -51,5 +51,9 @@
   "devDependencies": {
     "electron": "45.8.2",
     "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "ipaddr.js": "2.5.0"
   }
 }

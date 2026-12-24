@@ -34,8 +34,12 @@ async function telegram(token, method, params = {}) {
     "https://api.telegram.org/bot" + token + "/" + method,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(params),
+      ...(params instanceof FormData
+        ? { body: params, signal: AbortSignal.timeout(180000) }
+        : {
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(params),
+          }),
     },
   );
   must(
@@ -72,7 +76,12 @@ async function releases(version) {
 }
 function job(input, now = Date.now()) {
   const { body, when, repeat = "once", approval = false } = input;
-  must(typeof body === "string" && body.trim() && body.length <= 4096);
+  must(
+    typeof body === "string" &&
+      (input.media?.length
+        ? body.length <= 1024
+        : body.trim() && body.length <= 4096),
+  );
   must(
     Number.isSafeInteger(when) &&
       when >= now - 60000 &&
@@ -155,6 +164,14 @@ function ingest(state, bot, updates) {
         let old = state.posts.find(
           (x) => x.id === post.id && x.chat === chat && x.bot === bot.id,
         );
+        const kind = ["photo", "video", "animation", "document", "audio"].find(
+          (k) => m[k],
+        );
+        if (kind)
+          post.media = old?.media || {
+            type: kind,
+            name: m[k].file_name || kind,
+          };
         if (old) Object.assign(old, post);
         else state.posts.unshift(post);
       }
@@ -174,16 +191,19 @@ async function deliver(s, j, send, persist, now = Date.now()) {
   j.state = "sending";
   persist();
   try {
-    const m = await send(j);
-    s.posts.unshift({
-      id: m.message_id,
-      bot: j.bot,
-      chat: j.chat,
-      body: j.body,
-      at: m.date * 1000,
-      out: true,
-      private: !!j.private,
-    });
+    const response = await send(j);
+    for (const [i, m] of [response].flat().entries()) {
+      s.posts.unshift({
+        id: m.message_id,
+        bot: j.bot,
+        chat: j.chat,
+        body: i ? "" : j.body,
+        media: j.media?.[i],
+        at: m.date * 1000,
+        out: true,
+        private: !!j.private,
+      });
+    }
     s.posts = s.posts.slice(0, 1500);
     advance(j, now);
   } catch (err) {

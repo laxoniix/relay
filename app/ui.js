@@ -133,7 +133,7 @@ function render() {
   $("main").innerHTML = {
     channels: channelsView,
     queue: queueView,
-    flows: flowView,
+    flows: flowHome,
     inbox: inboxView,
     templates: templatesView,
     settings: settingsView,
@@ -146,6 +146,7 @@ function settingsView() {
       panel(
         title(x.name),
         short("bot", x.handle),
+        x.manager ? short("manager", bot(x.manager)?.handle || x.manager) : "",
         x.hook ? note("hook") : check("listen" + i, "listening", x.listen),
         x.problem ? note(x.problem) : "",
         b("disconnect", "disconnect", "danger", i),
@@ -200,7 +201,7 @@ function settingsView() {
       panel(
         title("bots"),
         row(
-          b("connect", "connect", "primary"),
+          b("connectNow", "connect"),
           b("managed"),
           state.bots.length ? b("add") : "",
         ),
@@ -231,6 +232,7 @@ function settingsView() {
     ai: () =>
       panel(
         title("ai"),
+        usage(),
         note("aiNote"),
         link("Google AI Studio", "gemini"),
         state.ai
@@ -307,7 +309,7 @@ function channelsView() {
     : posts
         .map(
           (p) =>
-            `<article class=caption>${short(p.pinned ? "pin" : bot(p.bot).handle, date(p.at))}<div class=copy dir=auto>${h(p.body)}</div>${row(...["edit", p.pinned ? "unpin" : "pin", "delete"].map((k) => b(k, k, "quiet", state.posts.indexOf(p))))}</article>`,
+            `<article class=caption>${short(p.pinned ? "pin" : bot(p.bot).handle, date(p.at))}${mediaList(p.media ? [p.media] : [])}<div class=copy dir=auto>${h(p.body)}</div>${row(...["edit", p.pinned ? "unpin" : "pin", "delete"].map((k) => b(k, k, "quiet", state.posts.indexOf(p))))}</article>`,
         )
         .join("") || panel(note("history"));
   return (
@@ -328,9 +330,14 @@ function queueView() {
       .map((j) =>
         panel(
           short(j.state, date(j.when)),
+          mediaList(j.media),
+          j.error ? note(j.error) : "",
           short(bot(j.bot)?.handle || "", j.chat),
           "<div class=copy dir=auto>" + h(j.body) + "</div>",
           row(
+            ["draft", "held", "review"].includes(j.state)
+              ? b("edit", "reviewText", "", j.id)
+              : "",
             j.state === "review"
               ? b("approve", "approve", "primary", j.id)
               : "",
@@ -341,31 +348,6 @@ function queueView() {
         ),
       )
       .join("") || panel(note("none")))
-  );
-}
-function flowView() {
-  return (
-    heading(
-      "flows",
-      row(state.ai ? b("workflow") : "", b("create", "schedule", "primary")),
-    ) +
-    panel(
-      title("repeat"),
-      note("flowNote"),
-      short("mode", t("local") + " / " + t("remote")),
-      note("aiCost"),
-      !state.ai ? b("ai", "settings", "quiet", "ai") : "",
-    ) +
-    state.jobs
-      .filter((j) => j.repeat !== "once")
-      .map((j) =>
-        panel(
-          short(j.repeat, date(j.when)),
-          note(j.body),
-          b("queue", "nav", "", "queue"),
-        ),
-      )
-      .join("")
   );
 }
 function inboxView() {
@@ -404,6 +386,7 @@ function connect() {
     note("secret"),
     link("BotFather", "father"),
     field("token", "tokenLabel", "", "password"),
+    b("managed"),
     b("connect", "submitBot", "primary"),
   );
 }
@@ -424,13 +407,16 @@ function add() {
 }
 function compose(schedule = false, body = "", reply = null) {
   if (!current() && !reply) return add();
+  attachments = [];
   const date = new Date(Date.now() + 3600000);
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
   modal(
     schedule ? "schedule" : reply ? "reply" : "compose",
     reply ? note(reply.name || reply.chat) : channelSelect(),
     text("body", body),
-    state.ai ? row(field("prompt", "prompt"), b("generate")) : "",
+    row(b("attach"), "<small>" + h(t("mediaNote")) + "</small>"),
+    "<div id=files></div>",
+    row(field("prompt", "prompt"), b("generate")),
     schedule
       ? field(
           "when",
@@ -460,6 +446,7 @@ function compose(schedule = false, body = "", reply = null) {
   );
 }
 function navTo(k) {
+  if (k !== "flows") studio = null;
   $("main").scrollTop = 0;
   close();
   page = k;
@@ -476,6 +463,8 @@ async function update(a, x) {
 async function action(a, id) {
   let p = state.posts[Number(id)];
   switch (a) {
+    default:
+      return studioAction(a, id);
     case "switch":
       selected = ui.last = +id;
       save();
@@ -512,12 +501,7 @@ async function action(a, id) {
       connect();
       break;
     case "managed":
-      modal(
-        "managed",
-        note("managedInfo"),
-        link("BotFather", "father"),
-        link("guide", "manager"),
-      );
+      managedPanel();
       break;
     case "submitBot": {
       let uid = await call("connect", val("token"));
@@ -562,49 +546,6 @@ async function action(a, id) {
     case "reply":
       compose(a === "schedule", "", a === "reply" ? p : null);
       break;
-    case "workflow":
-      if (!current()) return add();
-      modal(
-        "workflow",
-        note("instruction"),
-        text("plan"),
-        note("aiCost"),
-        b("review", "makePlan", "primary"),
-      );
-      break;
-    case "makePlan": {
-      if (!val("plan")) throw Error("invalid");
-      const clock = new Date(),
-        local = new Date(+clock - clock.getTimezoneOffset() * 60000)
-          .toISOString()
-          .slice(0, 16);
-      const prompt =
-        "Current local time " +
-        local +
-        ". Return only JSON with body (fixed text to post in the requested language), when (next local YYYY-MM-DDTHH:mm), repeat (once, day or week). Do not claim live data access. Request: " +
-        val("plan");
-      const raw = await call("generate", { prompt });
-      let plan;
-      try {
-        plan = JSON.parse(
-          raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1),
-        );
-      } catch {
-        throw Error("aiError");
-      }
-      if (
-        !plan ||
-        typeof plan.body !== "string" ||
-        !["once", "day", "week"].includes(plan.repeat) ||
-        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(plan.when)
-      )
-        throw Error("aiError");
-      compose(true, plan.body);
-      $("#when").value = plan.when;
-      $("#repeat").value = String(["once", "day", "week"].indexOf(plan.repeat));
-      $("#approval").checked = true;
-      break;
-    }
     case "generate":
       if (val("prompt"))
         $("#body").value = await call("generate", { prompt: val("prompt") });
@@ -614,7 +555,11 @@ async function action(a, id) {
       let c = id !== "" ? p : state.channels[+val("channel")],
         scheduled = a === "saveJob",
         body = val("body");
-      if (!body) throw Error("invalid");
+      if (
+        (!body && !attachments.length) ||
+        (attachments.length && body.length > 1024)
+      )
+        throw Error("invalid");
       if (
         !confirm(
           t("confirm") +
@@ -636,6 +581,7 @@ async function action(a, id) {
         repeat: scheduled ? ["once", "day", "week"][+val("repeat")] : "once",
         approval: on("approval"),
         remote: on("remote"),
+        media: attachments.map((x) => x.id),
       });
       if (scheduled) navTo("queue");
       else if (id === "") {
@@ -782,6 +728,7 @@ window.relay.listen(async () => {
     working ||
     $("dialog").open ||
     page === "settings" ||
+    studio ||
     document.activeElement.matches("input,select,textarea")
   )
     return;

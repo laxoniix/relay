@@ -4,7 +4,7 @@ for (const button of document.querySelectorAll("[data-img]")) {
     for (const item of document.querySelectorAll("[data-img]"))
       item.setAttribute("aria-pressed", String(item === button));
     preview.src = button.dataset.img + ".png";
-    preview.alt = "Relay desktop sample channel · " + button.textContent;
+    preview.alt = "Relay desktop · " + button.textContent;
   });
 }
 const copy = document.getElementById("copy");

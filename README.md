@@ -13,7 +13,7 @@ Write a post, choose the bot, and decide when it goes out.</p>
 
 ![Relay on macOS showing a sample channel](docs/channel.png)
 
-**Early desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
+**Relay 0.2 · Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
 
 ## Get started
 
@@ -33,6 +33,49 @@ npm start
 
 Already running another bot service? Publishing works without taking over updates. Relay does not replace an existing webhook. Turn on **Settings → Bots → Receive updates** only if no webhook or other polling client is using the bot. Telegram delivers pending updates to one consumer.
 
+## Build an automation
+
+![Automation studio with Codex, cost estimate and editable steps](docs/builder.png)
+
+Open **Automations → Build with AI**. Try a request like this:
+
+> Check https://www.nasa.gov/feed/ every 30 minutes. Keep stories about space, skip duplicates, summarize each in Turkish and send the original link with it. Hold every post for review.
+
+1. Pick your destination. Generate a workflow, review the proposed changes and refine it with another prompt. A model cannot choose a different bot or destination.
+2. Switch to **Simple** to edit every setting, or **Visual** to reorder AI operations and add a delivery branch. The three modes share a draft. Save it paused before leaving the editor.
+3. Select **Test run** to preview a sample, filter, duplicate, withdrawal or quota failure. Tests do not publish. Running real AI steps is a separate opt-in.
+4. Review the bot, destination and delivery rule, then choose **Enable**. Pausing or replacing a workflow discards pending unprocessed events. Existing reviews remain in Queue.
+
+| Trigger | Behavior |
+| --- | --- |
+| RSS or Atom | Up to six public HTTPS feeds. First sync considers only the newest entry for review. A delay rechecks that the item is still in the feed. |
+| Daily schedule | Local wall clock. Use the ordinary Schedule command for a one-time or weekly post. |
+| Keyword | Replies in the originating private chat. Requires incoming updates. |
+| Welcome | Responds to private `/start` or new group members visible to the bot. |
+| Local webhook | Enable the flow, then open Webhook details. POST JSON with `title`, `body`, `link` and an optional unique `key` using the displayed Authorization header. Binds only to 127.0.0.1 on port 47825. |
+
+Filters run before AI. Use `{title}`, `{body}`, `{name}`, `{link}` and `{date}` in the message. AI output replaces `{body}`. If you omit it with AI steps enabled, Relay uses the generated text alone. A branch matches text and changes delivery to draft, review or immediate publishing. Treat feed and incoming text as untrusted. Keep approval enabled for public or sensitive channels.
+
+### Codex CLI or Gemini
+
+Install the [Codex CLI](https://developers.openai.com/codex/cli/) and sign in with `codex login`. In **Settings → AI usage**, check the sign-in and choose the default provider. Relay uses ephemeral, read-only CLI sessions with shell tools disabled. A recent CLI with structured output support is required. Gemini uses your own API key. Cloud fallback is off by default.
+
+Both providers process the data sent to them remotely. Local CLI sign-in does not mean offline inference. A workflow prompt includes its current draft. Automatic AI steps send the event text and your instructions to the selected provider. Never include secrets in prompts or feed URLs.
+
+The daily cap resets at midnight UTC. Usage counts provider attempts separately from cache hits. For example, 500 incoming articles filtered to 20 with two combined tasks cost an estimated 20 calls per day before cache hits. Actual use depends on matching events and fallback. Failed AI jobs stay held for manual editing in Queue. Fixed rules can continue with zero AI calls. Template export includes only trigger and step types, ordering, flags and counts.
+
+### Managed bots
+
+Connect your own manager under **Settings → Bots**. Enable Bot Management Mode through BotFather and incoming updates in Relay. Choose **Create a managed bot**, enter a name and username, and verify the manager before confirming in Telegram. Back in Relay, refresh, verify the owner and import the child bot. Relay retrieves the token and checks the child identity before storing it. No shared manager is operated by this project. See [Telegram’s managed bot documentation](https://core.telegram.org/bots/features#managed-bots).
+
+### Publish media
+
+Use **Attach media** in New post, Schedule or Reply. Select up to ten files together. Photos (JPEG or PNG) and MP4 videos can share an album. Send MP3/M4A audio and documents in separate groups, and GIFs individually. Limits are 10 MB per photo, 50 MB per other file and 1,024 characters per caption. Photos have thumbnail previews. Scheduled attachments are copied into local app data. Single sends release those copies after success. Failed or repeating jobs retain their files until removed.
+
+| Create through Telegram | Compose a photo post |
+| --- | --- |
+| ![Managed bot setup](docs/managed.png) | ![Photo preview](docs/media.png) |
+
 ## A working day in Relay
 
 | Task | Where |
@@ -42,7 +85,7 @@ Already running another bot service? Publishing works without taking over update
 | Repeat a fixed text daily or weekly | Automations |
 | Reply to incoming private messages | Inbox |
 | Reuse a message across channels | Templates |
-| Ask Gemini for a draft or a schedule to review | Settings → AI usage |
+| Configure Codex or Gemini for drafting and workflows | Settings → AI usage |
 | Choose a language, theme, accent and density | Settings |
 | Check stable GitHub releases automatically or on demand | Settings → Updates |
 
@@ -92,9 +135,9 @@ Run `npm test` for isolated scheduling, Telegram response, language, update and 
 
 - Bot tokens, optional Gemini keys and Worker access keys use Electron's [OS-backed safe storage](https://www.electronjs.org/docs/latest/api/safe-storage). Linux needs a working secret store. Relay refuses the plaintext fallback. Anyone with access to an unlocked account may still access its data.
 - Local message history, jobs and templates are stored as ordinary user data. Protect the device. Never include credentials, real messages or workspace files in a public issue.
-- Only explicit Gemini requests use your project. Its local counter limits attempts, separate from Google's provider quotas. Review generated text and times before scheduling.
+- AI cache entries, queued content and drafts are ordinary local data. Disable caching to clear cached responses. Provider rate limits apply separately.
 - Relay retains up to 1,500 local messages. It cannot import full historical channel archives. Check Telegram before resending a failed or interrupted post.
-- This version focuses on text. Photo and video publishing, managed-bot provisioning, a full visual workflow editor, local Codex integration and mobile apps are outside this build. The sample photo illustrates the feed.
-- The local app has been exercised on Apple Silicon with simulated data. Verify your own channel and cloud setup before relying on it.
+- Media scheduling and automation workflows run on the desktop. The optional Worker only handles explicitly scheduled text. Relay does not mirror incoming media files or provide a mobile app.
+- The Apple Silicon build was exercised with real Codex prompts and simulated Telegram responses. Verify delivery on a private test channel before relying on it.
 
 The sample photograph is [NASA ISS040-E-090540](https://images-assets.nasa.gov/image/iss040e090540/iss040e090540~medium.jpg). Relay is an independent project by [laxoniix](https://github.com/laxoniix) and is not affiliated with Telegram or NASA.

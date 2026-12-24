@@ -1,5 +1,7 @@
 const {
   app,
+  dialog,
+  nativeImage,
   BrowserWindow,
   ipcMain,
   safeStorage,
@@ -66,9 +68,11 @@ function persist() {
   fs.renameSync(file + ".tmp", file);
 }
 function snapshot() {
-  const { bots, cloud, ai, ...rest } = state;
+  resetUsage();
+  const { bots, cloud, ai, cache, flows: rules, ...rest } = state;
   return {
     ...rest,
+    flows: rules.map(({ secret, seen, baseline, ...r }) => r),
     bots: bots.map(({ secret, ...bot }) => bot),
     cloud: cloud && { url: cloud.url, chat: cloud.chat, bot: cloud.bot },
     ai: !!ai,
@@ -104,6 +108,161 @@ async function addBot(token) {
   persist();
   return bot.id;
 }
+const cli = require("./codex.cjs"),
+  flows = require("./flows.cjs"),
+  managed = require("./managed.cjs");
+const { randomUUID, randomBytes } = require("node:crypto");
+let media,
+  engineBusy = false,
+  webhook;
+function resetUsage() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== state.day)
+    Object.assign(state, { day, used: 0, usage: [], cache: {}, hits: 0 });
+}
+async function generate(prompt, provider, task, schema) {
+  resetUsage();
+  must(typeof prompt === "string" && prompt.length <= 32000);
+  const key = flows.digest(
+    JSON.stringify([prompt, provider, state.model, schema]),
+  );
+  if (state.caching && Object.hasOwn(state.cache, key)) {
+    state.hits++;
+    persist();
+    return state.cache[key];
+  }
+  const ask = async (p) => {
+    must(p === "codex" || (p === "gemini" && state.ai), "aiError");
+    must(state.used < state.cap, "limited");
+    state.used++;
+    state.usage.push({ provider: p, task });
+    persist();
+    if (p === "codex") return cli.codex(prompt, schema);
+    const { status, data } = await request(
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+        state.model +
+        ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": openSecret(state.ai),
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          ...(schema
+            ? {
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  responseJsonSchema: schema,
+                },
+              }
+            : {}),
+        }),
+      },
+    );
+    must(
+      status === 200 && data.candidates?.[0]?.content?.parts?.[0]?.text,
+      status === 429 ? "limited" : "aiError",
+    );
+    return data.candidates[0].content.parts[0].text.slice(
+      0,
+      schema ? 16000 : 4096,
+    );
+  };
+  let out;
+  try {
+    out = await ask(provider);
+  } catch (err) {
+    if (
+      !state.fallback ||
+      provider !== "codex" ||
+      !state.ai ||
+      err.message === "limited"
+    )
+      throw err;
+    out = await ask("gemini");
+  }
+  if (state.caching) {
+    state.cache[key] = out;
+    const keys = Object.keys(state.cache);
+    if (keys.length > 100) delete state.cache[keys[0]];
+    persist();
+  }
+  return out;
+}
+const runAI = (prompt, r) => generate(prompt, r.provider, r.title);
+function updateWebhook() {
+  const active = state.flows.some((f) => f.on && f.kind === "webhook");
+  if (active && !webhook) {
+    webhook = require("./webhook.cjs").listen(
+      (id) => {
+        const flow = state.flows.find(
+          (x) => x.id === id && x.kind === "webhook" && x.on,
+        );
+        if (flow) return { flow, key: openSecret(flow.secret) };
+      },
+      (flow, event) => {
+        if (flow.on) {
+          flows.enqueue(state, flow, event);
+          persist();
+          ping();
+        }
+      },
+    );
+    webhook.on("error", () => {
+      webhook = null;
+      for (let f of state.flows.filter((x) => x.kind === "webhook")) {
+        f.error = "hookFailed";
+        f.on = false;
+      }
+      persist();
+      ping();
+    });
+    webhook.listen(47825, "127.0.0.1");
+  } else if (!active && webhook) {
+    webhook.close();
+    webhook = null;
+  }
+}
+async function engine() {
+  if (engineBusy) return;
+  engineBusy = true;
+  try {
+    for (const r of state.flows.filter(
+      (x) => x.on && ["daily", "rss"].includes(x.kind) && x.next <= Date.now(),
+    )) {
+      await flows.poll(state, r);
+      persist();
+      ping();
+    }
+    for (const j of state.jobs
+      .filter((x) => x.state === "preparing" && x.when <= Date.now())
+      .reverse()
+      .slice(0, 20)) {
+      await flows.prepare(state, j, runAI);
+      persist();
+      ping();
+    }
+  } finally {
+    engineBusy = false;
+  }
+}
+function validateDestination(r) {
+  const b = findBot(r.bot);
+  if (["welcome", "keyword"].includes(r.kind)) must(b.listen, "needsListen");
+  else
+    must(
+      state.channels.some((c) => c.bot === r.bot && c.id === r.target),
+      "permissions",
+    );
+}
+function resetPending(id) {
+  state.jobs = state.jobs.filter(
+    (j) => !(j.flow === id && ["preparing", "waiting"].includes(j.state)),
+  );
+}
+
 async function check() {
   if (checking) return;
   checking = true;
@@ -142,9 +301,12 @@ function destination(input) {
   return { bot: b.id, chat: input.chat, private: !c };
 }
 const send = (j) =>
-  tg(findBot(j.bot), "sendMessage", { chat_id: j.chat, text: j.body });
+  j.media?.length
+    ? media.send(j, (method, form) => tg(findBot(j.bot), method, form))
+    : tg(findBot(j.bot), "sendMessage", { chat_id: j.chat, text: j.body });
 async function run(j) {
   await deliver(state, j, send, persist);
+  if (j.media && j.state === "sent") media.clean(state.jobs);
   ping();
 }
 async function tick() {
@@ -152,17 +314,29 @@ async function tick() {
   busy = true;
   try {
     for (const j of state.jobs.slice())
-      if (j.state === "waiting" && j.when <= Date.now()) await run(j);
+      if (
+        j.state === "waiting" &&
+        j.when <= Date.now() &&
+        state.jobs.includes(j)
+      )
+        await run(j);
     for (const b of state.bots.filter((b) => b.listen)) {
       try {
         const updates = await tg(b, "getUpdates", {
           offset: b.offset || 0,
           limit: 70,
           timeout: 0,
-          allowed_updates: ["channel_post", "edited_channel_post", "message"],
+          allowed_updates: [
+            "channel_post",
+            "edited_channel_post",
+            "message",
+            "managed_bot",
+          ],
         });
         if (!b.listen) continue;
         if (updates.length || b.problem) {
+          managed.capture(state, b, updates);
+          flows.incoming(state, b, updates);
           ingest(state, b, updates);
           delete b.problem;
           persist();
@@ -233,10 +407,19 @@ async function handle(action, x) {
       state.jobs = state.jobs.filter((j) => j.bot !== x);
       state.posts = state.posts.filter((p) => p.bot !== x);
       if (state.cloud?.bot === x) delete state.cloud;
+      state.flows = state.flows.filter((f) => f.bot !== x);
+      state.pending = state.pending.filter((r) => r.manager !== x);
+      updateWebhook();
+      media.clean(state.jobs);
       break;
     }
     case "schedule": {
       const j = { ...job(x), ...destination(x) };
+      if (x.media?.length) {
+        must(!x.remote, "localMedia");
+        j.media = await media.retain(x.media);
+        media.clear();
+      }
       if (x.remote) {
         let c = state.cloud;
         must(
@@ -252,7 +435,12 @@ async function handle(action, x) {
       }
       state.jobs.unshift(j);
       persist();
-      if (j.state === "waiting" && j.when <= Date.now()) await run(j);
+      if (
+        j.state === "waiting" &&
+        j.when <= Date.now() &&
+        state.jobs.includes(j)
+      )
+        await run(j);
       if (j.state === "failed") throw Error(j.error);
       break;
     }
@@ -280,6 +468,7 @@ async function handle(action, x) {
         await worker(state.cloud, "cancel", { id: j.id });
       }
       state.jobs = state.jobs.filter((a) => a !== j);
+      if (j.media) media.clean(state.jobs);
       break;
     }
     case "post": {
@@ -303,7 +492,12 @@ async function handle(action, x) {
         args.text = x.body;
       }
       if (x.method === "pinChatMessage") args.disable_notification = true;
-      await tg(b, x.method, args);
+      if (x.method === "editMessageText" && p.media) {
+        must(args.text.length <= 1024);
+        args.caption = args.text;
+        delete args.text;
+        await tg(b, "editMessageCaption", args);
+      } else await tg(b, x.method, args);
       if (x.method === "deleteMessage")
         state.posts = state.posts.filter((z) => z !== p);
       else if (x.method === "editMessageText") p.body = x.body;
@@ -350,35 +544,148 @@ async function handle(action, x) {
         state.ai = seal(x);
       } else delete state.ai;
       break;
-    case "generate": {
-      must(state.ai && typeof x.prompt === "string" && x.prompt.length <= 6000);
-      let day = new Date().toISOString().slice(0, 10);
-      if (day !== state.day) {
-        state.day = day;
-        state.used = 0;
-      }
-      must(state.used < state.cap, "limited");
-      state.used++;
-      persist();
-      let { status, data } = await request(
-        "https://generativelanguage.googleapis.com/v1beta/models/" +
-          state.model +
-          ":generateContent",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": openSecret(state.ai),
-          },
-          body: JSON.stringify({ contents: [{ parts: [{ text: x.prompt }] }] }),
-        },
-      );
-      must(
-        status === 200 && data.candidates?.[0]?.content?.parts?.[0]?.text,
-        status === 429 ? "limited" : "aiError",
-      );
-      return data.candidates[0].content.parts[0].text.slice(0, 4096);
+    case "pickMedia": {
+      const result = await dialog.showOpenDialog(win, {
+        properties: ["openFile", "multiSelections"],
+      });
+      if (result.canceled) return [];
+      const items = media.selected(result.filePaths);
+      for (const [i, item] of items.entries())
+        if (item.type === "photo") {
+          try {
+            item.preview = (
+              await nativeImage.createThumbnailFromPath(result.filePaths[i], {
+                width: 220,
+                height: 156,
+              })
+            ).toDataURL();
+          } catch {}
+        }
+      return items;
     }
+    case "cli":
+      await cli.status();
+      return true;
+    case "provider": {
+      must(["codex", "gemini"].includes(x.provider));
+      state.provider = x.provider;
+      state.fallback = !!x.fallback;
+      state.caching = !!x.caching;
+      if (!state.caching) state.cache = {};
+      break;
+    }
+    case "generate":
+      return generate(x.prompt, x.provider || state.provider, "compose");
+    case "plan": {
+      const old = flows.normalize(x.old, false);
+      const out = await generate(
+        flows.planPrompt(x.prompt, old),
+        old.provider,
+        "workflow",
+        flows.schema,
+      );
+      return flows.parsePlan(out, old);
+    }
+    case "tryFlow": {
+      const r = flows.normalize(x.flow, false);
+      const result = flows.evaluate(r, x.event);
+      if (x.scenario === "duplicate" && r.dedupe) result.skip = "duplicate";
+      if (x.scenario === "withdrawn") result.skip = "withdrawn";
+      if (x.scenario === "quota" && r.tasks.length) result.skip = "limited";
+      if (result.skip) return { ...result, calls: 0 };
+      return {
+        ...result,
+        body: x.live
+          ? await flows.transform(r, x.event, runAI)
+          : flows.fill(r, x.event),
+      };
+    }
+    case "saveFlow": {
+      const r = flows.normalize(x.flow, !!x.activate);
+      const old = state.flows.find((f) => f.id === x.id);
+      if (x.id) must(old);
+      if (x.activate) {
+        validateDestination(r);
+        if (r.tasks.length && r.provider === "gemini")
+          must(state.ai, "aiError");
+        if (
+          r.tasks.length &&
+          r.provider === "codex" &&
+          !(state.fallback && state.ai)
+        )
+          await cli.status();
+      }
+      r.id = old?.id || randomUUID();
+      if (r.kind === "webhook")
+        r.secret = old?.secret || seal(randomBytes(32).toString("hex"));
+      r.on = !!x.activate;
+      r.next = r.kind === "daily" ? flows.nextDaily(r.source) : Date.now();
+      r.seen = old?.seen || [];
+      r.baseline = old?.source === r.source ? old.baseline : {};
+      if (old) {
+        old.on = false;
+        resetPending(old.id);
+      }
+      state.flows = [r, ...state.flows.filter((f) => f.id !== r.id)];
+      updateWebhook();
+      persist();
+      return r.id;
+    }
+    case "flowHook": {
+      const f = state.flows.find((f) => f.id === x && f.kind === "webhook");
+      must(f);
+      return {
+        url: "http://127.0.0.1:47825/" + f.id,
+        key: openSecret(f.secret),
+      };
+    }
+    case "stopFlow": {
+      let f = state.flows.find((f) => f.id === x.id);
+      must(f);
+      f.on = false;
+      resetPending(f.id);
+      if (x.remove) state.flows = state.flows.filter((r) => r !== f);
+      updateWebhook();
+      break;
+    }
+    case "reviewJob": {
+      const j = state.jobs.find((j) => j.id === x.id);
+      must(
+        j &&
+          ["held", "draft", "review"].includes(j.state) &&
+          x.body.trim() &&
+          x.body.length <= (j.media ? 1024 : 4096),
+      );
+      j.body = x.body;
+      j.state = "review";
+      j.when = Date.now();
+      delete j.error;
+      break;
+    }
+    case "createManaged": {
+      const b = findBot(x.manager);
+      must(b.listen, "needsListen");
+      const me = await tg(b, "getMe");
+      const url = managed.creation(me, x.name, x.username);
+      await shell.openExternal(url);
+      break;
+    }
+    case "scanManaged":
+      await tick();
+      break;
+    case "claimManaged": {
+      const r = state.pending.find(
+        (a) => a.manager === x.manager && a.id === x.id && a.owner === x.owner,
+      );
+      must(r);
+      const token = await managed.obtain(findBot(r.manager), r, tg, telegram);
+      const child = await addBot(token);
+      findBot(child).manager = r.manager;
+      state.pending = state.pending.filter((y) => y !== r);
+      persist();
+      return child;
+    }
+
     case "budget":
       must(
         Number.isInteger(x.cap) &&
@@ -409,6 +716,17 @@ app.whenReady().then(() => {
         used: 0,
         model: "gemini-flash-latest",
       };
+  state.flows ??= [];
+  state.pending ??= [];
+  state.caching ??= true;
+  state.provider ??= state.ai ? "gemini" : "codex";
+  state.usage ??= [];
+  state.cache ??= {};
+  state.hits ??= 0;
+  media = require("./media.cjs").library(
+    path.join(app.getPath("userData"), "attachments"),
+  );
+  media.clean(state.jobs);
   for (let j of state.jobs) if (j.state === "sending") j.state = "failed";
   session.defaultSession.setPermissionRequestHandler((wc, p, cb) => cb(false));
   Menu.setApplicationMenu(
@@ -465,6 +783,17 @@ app.whenReady().then(() => {
       return {
         ok: false,
         code: [
+          "mediaLimit",
+          "albumError",
+          "cliMissing",
+          "cliError",
+          "cliTimeout",
+          "enableManager",
+          "needsListen",
+          "localMedia",
+          "feedError",
+          "held",
+          "hookFailed",
           "invalid",
           "permissions",
           "token",
@@ -484,6 +813,9 @@ app.whenReady().then(() => {
   });
   win.once("ready-to-show", () => win.show());
   win.loadURL(entry);
+  updateWebhook();
+  setInterval(() => engine().catch(() => {}), 5000);
+  engine().catch(() => {});
   setInterval(() => tick().catch(() => {}), 12000);
   tick().catch(() => {});
   const auto = () => {
