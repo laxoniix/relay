@@ -3,152 +3,331 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Relay · Telegram channels on your desktop</title>
+    <meta name="theme-color" content="#101012" />
+    <title>Teleforge — Telegram publishing for desktop</title>
     <meta
       name="description"
-      content="A local-first desktop app for scheduling and reviewing Telegram posts on macOS, Windows and Linux."
+      content="Manage Telegram channels, bots and private replies from one desktop app. Download Teleforge for macOS, Windows and Linux, or build it from source."
     />
-    <link rel="icon" href="relay.svg" />
+    <link rel="icon" href="teleforge.svg" />
     <link rel="stylesheet" href="site.css" />
+    <script defer src="site.js"></script>
   </head>
   <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="git" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2.3c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.2-.3-.6-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" />
+      </symbol>
+      <symbol id="out" viewBox="0 0 24 24">
+        <path d="M6 18 18 6M6 6h12v12" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+      </symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12m0-12L6 18" />
+      </symbol>
+    </svg>
     <header>
-      <a class="brand" href="./"><img src="relay.svg" alt="" />Relay</a>
-      <nav>
-        <a href="#preview">Preview</a><a href="#start">Download</a
-        ><a href="https://github.com/laxoniix/relay">GitHub ↗</a>
-      </nav>
+      <div class="wrap mast">
+        <a href="./" class="brand" aria-label="Teleforge home"
+          ><img src="teleforge.svg" alt="" /><strong>Teleforge</strong></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="#preview">Tour</a>
+          <a href="#start">Download</a>
+          <a href="#guide">Guide</a>
+        </nav>
+        <a class="github" href="https://github.com/laxoniix/relay"
+          ><svg><use href="#git" /></svg>GitHub<svg><use href="#out" /></svg
+        ></a>
+      </div>
     </header>
     <main>
-      <section class="hero">
-        <div class="eyebrow">
-          <i></i>Desktop app &nbsp; / &nbsp; MIT license
-        </div>
-        <h1>
-          Your Telegram channels,<br />
-          <em>on your schedule.</em>
-        </h1>
-        <p>
-          Write a post, choose the bot and review it before it goes live. Relay
-          runs on your computer. Add cloud scheduling only when you need it.
-        </p>
-        <div class="links">
-          <a class="key" href="#start">Download Relay</a
-          ><a href="https://github.com/laxoniix/relay">View source ↗</a>
-        </div>
-      </section>
-      <section id="preview">
-        <div class="tools" role="group" aria-label="Interface previews">
-          <button data-img="builder" aria-pressed="true">Automations</button
-          ><button data-img="templates">Templates</button
-          ><button data-img="managed">Managed bots</button
-          ><button data-img="media">Media</button
-          ><button data-img="channel">Channels</button>
-          <button data-img="dark">Dark</button
-          ><button data-img="white">White</button
-          ><button data-img="paper">Paper</button><span></span
-          ><button data-img="lang1" lang="tr">Türkçe</button
-          ><button data-img="lang2" lang="ug" dir="rtl">ئۇيغۇرچە</button>
-        </div>
-        <figure>
-          <img
-            src="builder.png"
-            width="1280"
-            height="835"
-            alt="Relay automation studio with an editable news workflow"
-          />
-        </figure>
-      </section>
-      <section class="details">
-        <div>
-          <small>01 / Publish</small>
-          <h2>Keep your bot.</h2>
-          <p>
-            Connect an existing bot or create a managed bot through Telegram.
-            Publish photos, videos and albums from your desktop.
-          </p>
-        </div>
-        <div>
-          <small>02 / Plan</small>
-          <h2>Review the queue.</h2>
-          <p>
-            Describe a workflow to Codex or Gemini. Edit its steps, check the
-            cost and test a sample before enabling it.
-          </p>
-        </div>
-        <div>
-          <small>03 / Host</small>
-          <h2>Start locally.</h2>
-          <p>
-            Keep Relay open and your computer awake. For delivery while you’re
-            offline, connect your own
-            <a
-              href="https://github.com/laxoniix/relay/blob/main/cloud/README.md"
-              >Cloudflare Worker</a
-            >.
-          </p>
-        </div>
-      </section>
-      <section id="start">
-        <div class="downloads">
-          <small>Latest release</small>
-          <h2>Download Relay</h2>
-          <div class="packages">
-            <a
-              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-arm64.dmg"
-              ><span>macOS <b>Apple Silicon</b></span
-              ><small>dmg ↓</small></a
-            ><a
-              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-x64.dmg"
-              ><span>macOS <b>Intel</b></span
-              ><small>dmg ↓</small></a
-            ><a
-              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-windows-x64.exe"
-              ><span>Windows <b>x64</b></span
-              ><small>exe ↓</small></a
-            ><a
-              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-linux-x64.AppImage"
-              ><span>Linux <b>x64</b></span
-              ><small>AppImage ↓</small></a
+      <div class="stage">
+        <canvas id="waves" aria-hidden="true"></canvas>
+        <section
+          class="wrap hero"
+          id="preview"
+          aria-label="Teleforge product tour"
+        >
+          <div class="intro">
+            <h1>Teleforge</h1>
+            <p>
+              Run your Telegram channels from one desktop app. Publish with your
+              bots, schedule posts and reply to readers.
+            </p>
+            <a class="primary" href="#start"
+              ><svg><use href="#download" /></svg>Download Teleforge</a
             >
+            <span class="systems">macOS, Windows and Linux</span>
           </div>
-          <p>
-            <a href="https://github.com/laxoniix/relay/releases/latest"
-              >Release notes</a
+          <div class="exhibit">
+            <button class="window" id="zoom" aria-label="Enlarge screenshot">
+              <img
+                id="screen"
+                src="channel.png"
+                width="1280"
+                height="835"
+                alt="A sample Telegram channel in Teleforge"
+                fetchpriority="high"
+              />
+              <span
+                ><svg><use href="#expand" /></svg
+              ></span>
+            </button>
+            <div class="transport">
+              <button class="icon" data-step="-1" aria-label="Previous screen">
+                <svg><use href="#prev" /></svg>
+              </button>
+              <span id="counter">1 / 7</span>
+              <button class="icon" data-step="1" aria-label="Next screen">
+                <svg><use href="#next" /></svg>
+              </button>
+              <span id="position" aria-live="polite">Channels</span>
+              <span class="spacer"></span>
+              <button id="full">
+                Enlarge <svg><use href="#expand" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="rail">
+            <div id="views" role="group" aria-label="Choose an app screen">
+              <button data-img="channel" aria-pressed="true">Channels</button>
+              <button data-img="inbox">Inbox</button>
+              <button data-img="media">Media</button>
+              <button data-img="builder">Automations</button>
+              <button data-img="templates">Templates</button>
+              <button data-img="managed">Managed bots</button>
+              <button data-img="providers">AI settings</button>
+            </div>
+            <div
+              class="variants"
+              role="group"
+              aria-label="More channel previews"
             >
-            ·
+              <label
+                >Theme
+                <select id="theme" aria-label="Preview a theme">
+                  <option value="channel">laxoniix</option>
+                  <option value="dark">Dark</option>
+                  <option value="white">White</option>
+                  <option value="paper">Paper</option>
+                </select>
+              </label>
+              <label
+                >Language
+                <select id="language" aria-label="Preview a language">
+                  <option value="channel">English</option>
+                  <option value="lang1" lang="tr">Türkçe</option>
+                  <option value="lang2" lang="ug" dir="rtl">ئۇيغۇرچە</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="wrap workflow" id="workflows">
+        <div class="story">
+          <h2>From news feed<br />to review queue.</h2>
+          <p>
+            Start with a news template or describe the workflow to your AI
+            provider. You can edit the steps and test a story before you
+            publish.
+          </p>
+          <p>
+            For a Telegram news channel, keep only the stories that match your
+            keywords. Ask AI to summarize or translate them, then approve each
+            post yourself.
+          </p>
+          <a href="#preview" class="text-link" id="show-builder"
+            >See the automation editor <svg><use href="#out" /></svg
+          ></a>
+        </div>
+        <div class="estimate">
+          <h3>Estimate your AI usage</h3>
+          <p class="sub">Choose which stories reach the AI steps.</p>
+          <ol>
+            <li>
+              <div><b>Read an RSS feed</b><span>500 stories per day</span></div>
+            </li>
+            <li>
+              <div>
+                <label for="kept"
+                  >Keep matching stories
+                  <output for="kept" id="count">20</output></label
+                ><input
+                  type="range"
+                  id="kept"
+                  min="0"
+                  max="500"
+                  step="5"
+                  value="20"
+                />
+              </div>
+            </li>
+            <li>
+              <div class="actions">
+                <label
+                  ><input
+                    type="checkbox"
+                    checked
+                    id="summary"
+                  />Summarize</label
+                ><label
+                  ><input
+                    type="checkbox"
+                    checked
+                    id="translate"
+                  />Translate</label
+                >
+              </div>
+            </li>
+            <li>
+              <div class="result">
+                <label
+                  ><input type="checkbox" checked id="combine" />Combine AI
+                  steps</label
+                ><strong id="cost" aria-live="polite">20 calls/day</strong>
+              </div>
+            </li>
+          </ol>
+          <p class="sub">
+            Filters and approval use no AI. Estimates exclude caching, prompt
+            edits and retries.
+          </p>
+        </div>
+      </section>
+      <section class="install" id="start">
+        <div class="wrap install-inner">
+          <div class="install-title">
+            <h2>Get Teleforge</h2>
+            <p>
+              Free and open source. Try the sample channel before connecting a
+              bot.
+            </p>
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest"
+              class="text-link"
+              >Release notes <svg><use href="#out" /></svg
+            ></a>
             <a
               href="https://github.com/laxoniix/relay/releases/latest/download/SHA256SUMS.txt"
-              >SHA-256 checksums</a
-            >
-          </p>
-          <p>
-            Mac builds are ad hoc signed and not notarized. Windows builds have
-            no publisher signature. On Linux, mark the AppImage executable.
-          </p>
+              class="text-link"
+              >SHA-256 checksums <svg><use href="#download" /></svg
+            ></a>
+          </div>
+          <div class="downloads">
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-arm64.dmg"
+              ><strong>macOS</strong><span>Apple Silicon</span><small>DMG</small
+              ><svg><use href="#download" /></svg
+            ></a>
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-x64.dmg"
+              ><strong>macOS</strong><span>Intel</span><small>DMG</small
+              ><svg><use href="#download" /></svg
+            ></a>
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Teleforge-windows-x64.exe"
+              ><strong>Windows</strong><span>x64</span><small>EXE</small
+              ><svg><use href="#download" /></svg
+            ></a>
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Teleforge-linux-x64.AppImage"
+              ><strong>Linux</strong><span>x64</span><small>AppImage</small
+              ><svg><use href="#download" /></svg
+            ></a>
+            <p class="sub">
+              Mac builds have ad hoc signatures and are not notarized. The
+              Windows installer has no publisher signature. On Linux, mark the
+              AppImage executable.
+            </p>
+          </div>
         </div>
-        <div class="source">
-          <small>MIT license</small>
-          <h2>Build from source</h2>
-          <p>Use Node.js 24 or newer and npm.</p>
-          <div class="terminal">
-            <div class="row">
-              <small>Terminal</small><button id="copy">Copy</button>
-            </div>
-            <pre><code>git clone https://github.com/laxoniix/relay.git
+      </section>
+      <section id="guide" class="wrap notes">
+        <h2>Before you start</h2>
+        <div>
+          <details open>
+            <summary>Can I keep my existing Telegram bot?</summary>
+            <p>
+              Yes. Connect your BotFather bot and give it permission to post in
+              the channel. If another app already receives updates, leave
+              incoming updates off in Teleforge. You can also create a managed
+              bot through a manager you trust, with confirmation in Telegram.
+            </p>
+          </details>
+          <details>
+            <summary>What happens when my computer sleeps?</summary>
+            <p>
+              Local workflows and media delivery pause while your computer
+              sleeps or the app is closed. For scheduled text posts that need to
+              go out overnight, open the hosting guide in Settings and connect
+              your own Cloudflare Worker.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need an AI account?</summary>
+            <p>
+              No. You can publish, schedule and reply without AI. To generate
+              drafts or workflows, connect your own provider in Settings. Codex
+              CLI uses your desktop sign-in. Gemini uses your own API key. Your
+              provider’s usage limits apply.
+            </p>
+          </details>
+          <details>
+            <summary>How do I build from source?</summary>
+            <p>
+              Install Node.js 24 or newer and npm, then run these commands. The
+              first launch downloads Electron.
+            </p>
+            <div class="terminal">
+              <button id="copy">Copy</button>
+              <pre><code>git clone https://github.com/laxoniix/relay.git
 cd relay
 npm ci
 npm start</code></pre>
-          </div>
+            </div>
+          </details>
         </div>
       </section>
     </main>
-    <footer>
+    <footer class="wrap">
       <span
-        ><a href="https://github.com/laxoniix/relay/blob/main/LICENSE">MIT</a> ·
-        Relay by <a href="https://github.com/laxoniix">laxoniix</a></span
-      ><a href="https://github.com/laxoniix/relay/issues">Report an issue ↗</a>
+        >Teleforge by <a href="https://github.com/laxoniix">laxoniix</a></span
+      >
+      <a href="https://github.com/laxoniix/relay/blob/main/LICENSE"
+        >MIT license</a
+      >
+      <a href="https://github.com/laxoniix/relay/issues"
+        >Report an issue <svg><use href="#out" /></svg
+      ></a>
     </footer>
-    <script src="site.js"></script>
+    <dialog id="viewer" aria-label="Expanded interface preview">
+      <div class="transport">
+        <button class="icon" data-step="-1" aria-label="Previous screen">
+          <svg><use href="#prev" /></svg>
+        </button>
+        <button class="icon" data-step="1" aria-label="Next screen">
+          <svg><use href="#next" /></svg>
+        </button>
+        <span id="caption" aria-live="polite"></span
+        ><span class="spacer"></span>
+        <button class="icon" id="close" aria-label="Close preview">
+          <svg><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="pan"><img id="big" alt="" /></div>
+    </dialog>
   </body>
 </html>

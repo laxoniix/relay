@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/relay.svg" width="76" alt="Relay mark"></p>
+<p align="center"><img src="assets/teleforge.svg" width="76" alt="Teleforge mark"></p>
 
-<h1 align="center">Relay</h1>
+<h1 align="center">Teleforge</h1>
 <p align="center"><strong>Run your Telegram channels from your desktop.</strong><br>
 Write a post, choose the bot, and decide when it goes out.</p>
 
@@ -11,13 +11,15 @@ Write a post, choose the bot, and decide when it goes out.</p>
 <a href="https://github.com/laxoniix/relay/releases">Releases</a>
 </p>
 
-![Relay on macOS showing a sample channel](docs/channel.png)
+![Teleforge on macOS showing a sample channel](docs/channel.png)
 
-**Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
+**Formerly Relay.** Quit the old app before launching Teleforge. Your existing local profile stays in place. macOS may ask for Keychain access after the upgrade. The GitHub repository address is unchanged.
+
+**Desktop preview.** Teleforge runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
 
 ## Download
 
-[macOS Apple Silicon](https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-arm64.dmg) · [macOS Intel](https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-x64.dmg) · [Windows x64](https://github.com/laxoniix/relay/releases/latest/download/Relay-windows-x64.exe) · [Linux x64](https://github.com/laxoniix/relay/releases/latest/download/Relay-linux-x64.AppImage)
+[macOS Apple Silicon](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-arm64.dmg) · [macOS Intel](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-x64.dmg) · [Windows x64](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-windows-x64.exe) · [Linux x64](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-linux-x64.AppImage)
 
 [Release notes](https://github.com/laxoniix/relay/releases/latest) · [SHA-256 checksums](https://github.com/laxoniix/relay/releases/latest/download/SHA256SUMS.txt)
 
@@ -41,16 +43,22 @@ npm start
 
 1. Open **Channels → Explore sample channel** to see the interface, or choose **Connect bot** to get started with your own bot.
 2. In [BotFather](https://t.me/BotFather), select an existing bot with `/mybots` or create one with `/newbot`. Paste its token only into the local connection dialog.
-3. In Telegram, add the bot as a channel administrator with **Post Messages** permission. In Relay, enter the channel's public handle or numeric ID and verify access.
+3. In Telegram, add the bot as a channel administrator with **Post Messages** permission. In Teleforge, paste a public or private post link, a public handle or a numeric ID and verify access.
 4. Try a private test channel first. Write a text post and choose **Publish now** or **Schedule**. For a recurring post, open **Automations**.
 
-Already running another bot service? Publishing works without taking over updates. Relay does not replace an existing webhook. Turn on **Settings → Bots → Receive updates** only if no webhook or other polling client is using the bot. Telegram delivers pending updates to one consumer.
+Already running another bot service? Publishing works without taking over updates. Teleforge does not replace an existing webhook. Turn on **Settings → Bots → Receive updates** only if no webhook or other polling client is using the bot. Telegram delivers pending updates to one consumer.
+
+## Conversations
+
+The Inbox keeps a separate thread for each combination of bot and Telegram chat. Search names, messages or handles, or select a single bot. Press Enter to send and Shift+Enter to start a new line. Use **+** for attachments or AI drafting. Switching conversations keeps unsent text in memory until you close the app. Unread badges are local to Teleforge.
+
+![Teleforge Inbox with fictional conversations](docs/inbox.png)
 
 ## Start with a template
 
 Open **Templates** or **Automations → Browse templates**. No bot is required to explore the library, edit a copy or save a paused workflow.
 
-![Relay template library](docs/templates.png)
+![Teleforge template library](docs/templates.png)
 
 - **Workflows** includes a news roundup, feed translation, morning digest draft, student resources, welcomes, support replies, launch alerts and website updates. Feed examples use NASA’s public RSS feed. Change the source, estimate and destination before enabling.
 - **Messages** includes six editable starters for news, classes, events, releases, questions and schedule changes.
@@ -77,19 +85,23 @@ Open **Automations → Build with AI**. Try a request like this:
 | Welcome | Responds to private `/start` or new group members visible to the bot. |
 | Local webhook | Enable the flow, then open Webhook details. POST JSON with `title`, `body`, `link` and an optional unique `key` using the displayed Authorization header. Binds only to 127.0.0.1 on port 47825. |
 
-Filters run before AI. Use `{title}`, `{body}`, `{name}`, `{link}` and `{date}` in the message. AI output replaces `{body}`. If you omit it with AI steps enabled, Relay uses the generated text alone. A branch matches text and changes delivery to draft, review or immediate publishing. Treat feed and incoming text as untrusted. Keep approval enabled for public or sensitive channels.
+Filters run before AI. Use `{title}`, `{body}`, `{name}`, `{link}` and `{date}` in the message. AI output replaces `{body}`. If you omit it with AI steps enabled, Teleforge uses the generated text alone. A branch matches text and changes delivery to draft, review or immediate publishing. Treat feed and incoming text as untrusted. Keep approval enabled for public or sensitive channels.
 
 ### Codex CLI or Gemini
 
-Install the [Codex CLI](https://developers.openai.com/codex/cli/) and sign in with `codex login`. In **Settings → AI usage**, check the sign-in and choose the default provider. Relay uses ephemeral, read-only CLI sessions with shell tools disabled. A recent CLI with structured output support is required. Gemini uses your own API key. Cloud fallback is off by default.
+![AI providers and example activity](docs/providers.png)
+
+The two supported providers are Codex CLI and Gemini API. Claude is not connected.
+
+Install the [Codex CLI](https://developers.openai.com/codex/cli/) and sign in with `codex login`. In **Settings → AI usage**, check the sign-in and choose the default provider. Teleforge uses ephemeral, read-only CLI sessions with shell tools disabled. A recent CLI with structured output support is required. Gemini uses your own API key. Cloud fallback is off by default.
 
 Both providers process the data sent to them remotely. Local CLI sign-in does not mean offline inference. A workflow prompt includes its current draft. Automatic AI steps send the event text and your instructions to the selected provider. Never include secrets in prompts or feed URLs.
 
-The daily cap resets at midnight UTC. Usage counts provider attempts separately from cache hits. For example, 500 incoming articles filtered to 20 with two combined tasks cost an estimated 20 calls per day before cache hits. Actual use depends on matching events and fallback. Failed AI jobs stay held for manual editing in Queue. Fixed rules can continue with zero AI calls. Template export includes only trigger and step types, ordering, flags and counts.
+Teleforge counts requests for information only, with no daily cutoff. The display resets at midnight UTC. Your provider’s own usage limits and pricing apply. Usage counts provider attempts separately from cache hits. For example, 500 incoming articles filtered to 20 with two combined tasks cost an estimated 20 calls per day before cache hits. Actual use depends on matching events and fallback. Failed AI jobs stay held for manual editing in Queue. Fixed rules can continue with zero AI calls. Template export includes only trigger and step types, ordering, flags and counts.
 
 ### Managed bots
 
-Connect your own manager under **Settings → Bots**. Enable Bot Management Mode through BotFather and incoming updates in Relay. Choose **Create a managed bot**, enter a name and username, and verify the manager before confirming in Telegram. Back in Relay, refresh, verify the owner and import the child bot. Relay retrieves the token and checks the child identity before storing it. No shared manager is operated by this project. See [Telegram’s managed bot documentation](https://core.telegram.org/bots/features#managed-bots).
+Connect your own manager under **Settings → Bots**. Enable Bot Management Mode through BotFather and incoming updates in Teleforge. Choose **Create a managed bot**, enter a name and username, and verify the manager before confirming in Telegram. Back in Teleforge, refresh, verify the owner and import the child bot. Teleforge retrieves the token and checks the child identity before storing it. No shared manager is operated by this project. See [Telegram’s managed bot documentation](https://core.telegram.org/bots/features#managed-bots).
 
 ### Publish media
 
@@ -99,7 +111,7 @@ Use **Attach media** in New post, Schedule or Reply. Select up to ten files toge
 | --- | --- |
 | ![Managed bot setup](docs/managed.png) | ![Photo preview](docs/media.png) |
 
-## A working day in Relay
+## A working day in Teleforge
 
 | Task | Where |
 | --- | --- |
@@ -116,11 +128,11 @@ Use **Attach media** in New post, Schedule or Reply. Select up to ten files toge
 
 | Local · default | 24/7 · optional |
 | --- | --- |
-| Relay stays open and the computer stays awake. | Your own Cloudflare Worker runs explicitly selected text schedules. |
+| Teleforge stays open and the computer stays awake. | Your own Cloudflare Worker runs explicitly selected text schedules. |
 | No hosting account. Overdue jobs run once on wake. | One bot and channel per deployment. Requires your own credentials. |
 | Approval and local-time repeats. | No desktop approval step. Repeats use fixed UTC intervals. |
 
-See the [self-hosting guide](cloud/README.md) before enabling cloud delivery. Closing the window stops local scheduling. Disconnecting the app does not undeploy a Worker.
+Use **Settings → Hosting → Setup guide** to export the required Worker files and follow the instructions in the app. A [reference copy](cloud/README.md) is available here. Closing the window stops local scheduling. Disconnecting the app does not undeploy a Worker.
 
 ## Made for three languages
 
@@ -156,19 +168,19 @@ Run `npm test` for isolated scheduling, Telegram response, language, update and 
 
 ### Publishing a version
 
-On a reviewed commit, update the version in both npm files. Optionally add release notes in `.github/notes/vX.Y.Z.md`. Push a matching `vX.Y.Z` tag to run [Publish Relay](.github/workflows/release.yml). Normal branch pushes produce test builds only. The release workflow verifies the tag, tests the code, builds all four packages and publishes their SHA-256 checksums together. A failed build blocks publication.
+On a reviewed commit, update the version in both npm files. Optionally add release notes in `.github/notes/vX.Y.Z.md`. Push a matching `vX.Y.Z` tag to run [Publish Teleforge](.github/workflows/release.yml). Normal branch pushes produce test builds only. The release workflow verifies the tag, tests the code, builds all four packages and publishes their SHA-256 checksums together. A failed build blocks publication.
 
 ## Privacy and limits
 
-- Bot tokens, optional Gemini keys and Worker access keys use Electron's [OS-backed safe storage](https://www.electronjs.org/docs/latest/api/safe-storage). Linux needs a working secret store. Relay refuses the plaintext fallback. Anyone with access to an unlocked account may still access its data.
+- Bot tokens, optional Gemini keys and Worker access keys use Electron's [OS-backed safe storage](https://www.electronjs.org/docs/latest/api/safe-storage). Linux needs a working secret store. Teleforge refuses the plaintext fallback. Anyone with access to an unlocked account may still access its data.
 - Local message history, jobs and templates are stored as ordinary user data. Protect the device. Never include credentials, real messages or workspace files in a public issue.
 - AI cache entries, queued content and drafts are ordinary local data. Disable caching to clear cached responses. Provider rate limits apply separately.
-- Relay retains up to 1,500 local messages. It cannot import full historical channel archives. Check Telegram before resending a failed or interrupted post.
-- Media scheduling and automation workflows run on the desktop. The optional Worker only handles explicitly scheduled text. Relay does not mirror incoming media files or provide a mobile app.
+- Teleforge retains up to 1,500 local messages. It cannot import full historical channel archives. Check Telegram before resending a failed or interrupted post.
+- Media scheduling and automation workflows run on the desktop. The optional Worker only handles explicitly scheduled text. Teleforge does not mirror incoming media files or provide a mobile app.
 - The Apple Silicon build was exercised with real Codex prompts and simulated Telegram responses. Verify delivery on a private test channel before relying on it.
 
-The sample photograph is [NASA ISS040-E-090540](https://images-assets.nasa.gov/image/iss040e090540/iss040e090540~medium.jpg). Relay is an independent project by [laxoniix](https://github.com/laxoniix) and is not affiliated with Telegram or NASA.
+The sample photograph is [NASA ISS040-E-090540](https://images-assets.nasa.gov/image/iss040e090540/iss040e090540~medium.jpg). Teleforge is an independent project by [laxoniix](https://github.com/laxoniix) and is not affiliated with Telegram or NASA.
 
 ## License
 
-Relay is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled dependencies and the sample photograph.
+Teleforge is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled dependencies and the sample photograph.
