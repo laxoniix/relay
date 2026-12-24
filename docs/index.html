@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Relay · Telegram channels on your desktop</title>
+    <meta
+      name="description"
+      content="A local-first desktop app for scheduling and reviewing Telegram posts on macOS, Windows and Linux."
+    />
+    <link rel="icon" href="relay.svg" />
+    <link rel="stylesheet" href="site.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"><img src="relay.svg" alt="" />Relay</a>
+      <nav>
+        <a href="#preview">Preview</a><a href="#start">Install</a
+        ><a href="https://github.com/laxoniix/relay">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><i></i>Desktop preview &nbsp; / &nbsp; 0.1</div>
+        <h1>
+          Your Telegram channels,<br />
+          <em>on your schedule.</em>
+        </h1>
+        <p>
+          Write a post, choose the bot and review it before it goes live. Relay
+          runs on your computer. Add cloud scheduling only when you need it.
+        </p>
+        <div class="links">
+          <a class="key" href="#start">Get started</a
+          ><a href="https://github.com/laxoniix/relay">View source ↗</a>
+        </div>
+      </section>
+      <section id="preview">
+        <div class="tools" role="group" aria-label="Interface previews">
+          <button data-img="channel" aria-pressed="true">laxoniix</button>
+          <button data-img="dark">Dark</button
+          ><button data-img="white">White</button
+          ><button data-img="paper">Paper</button><span></span
+          ><button data-img="lang1" lang="tr">Türkçe</button
+          ><button data-img="lang2" lang="ug" dir="rtl">ئۇيغۇرچە</button>
+        </div>
+        <figure>
+          <img
+            src="channel.png"
+            width="1280"
+            height="835"
+            alt="Relay desktop showing a sample Telegram channel"
+          />
+        </figure>
+      </section>
+      <section class="details">
+        <div>
+          <small>01 / Publish</small>
+          <h2>Keep your bot.</h2>
+          <p>
+            Connect a bot you already manage through BotFather. Verify its
+            channel permissions and keep an existing webhook intact.
+          </p>
+        </div>
+        <div>
+          <small>02 / Plan</small>
+          <h2>Review the queue.</h2>
+          <p>
+            Schedule a single post or repeat it daily or weekly. Hold a message
+            for approval. Use your own Gemini project to draft text if you want.
+          </p>
+        </div>
+        <div>
+          <small>03 / Host</small>
+          <h2>Start locally.</h2>
+          <p>
+            Keep Relay open and your computer awake. For delivery while you’re
+            offline, connect your own
+            <a
+              href="https://github.com/laxoniix/relay/blob/main/cloud/README.md"
+              >Cloudflare Worker</a
+            >.
+          </p>
+        </div>
+      </section>
+      <section id="start">
+        <div>
+          <small>Early desktop preview</small>
+          <h2>Run Relay</h2>
+          <p>
+            macOS, including Intel and Apple Silicon, Windows x64 and Linux x64.
+            Build from source with Node.js 24 or newer.
+          </p>
+          <p>
+            Preview builds may be unsigned. Check
+            <a href="https://github.com/laxoniix/relay/releases">Releases</a>
+            for published installers or
+            <a
+              href="https://github.com/laxoniix/relay/actions/workflows/desktop.yml"
+              >Actions</a
+            >
+            for test builds.
+          </p>
+        </div>
+        <div class="terminal">
+          <div class="row">
+            <small>Terminal</small><button id="copy">Copy</button>
+          </div>
+          <pre><code>git clone https://github.com/laxoniix/relay.git
+cd relay
+npm ci
+npm start</code></pre>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Relay by <a href="https://github.com/laxoniix">laxoniix</a></span
+      ><a href="https://github.com/laxoniix/relay/issues">Report an issue ↗</a>
+    </footer>
+    <script src="site.js"></script>
+  </body>
+</html>
