@@ -23,7 +23,7 @@ jobs:
       - name: Verify Intel executable and disk image
         run: |
           binary=$(find dist -path '*/Relay.app/Contents/MacOS/Relay' -type f -print -quit)
-          lipo -verify_arch x86_64 "$binary"
+          lipo "$binary" -verify_arch x86_64
           hdiutil verify dist/*.dmg
       - uses: actions/upload-artifact@v4
         with:
