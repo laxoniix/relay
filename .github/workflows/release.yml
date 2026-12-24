@@ -1,4 +1,4 @@
-name: Publish Relay
+name: Publish Teleforge
 on:
   push:
     tags: ['v*.*.*']
@@ -46,13 +46,13 @@ jobs:
         run: |
           npm run build:windows
           mkdir installers
-          cp dist/*.exe installers/Relay-windows-x64.exe
+          cp dist/*.exe installers/Teleforge-windows-x64.exe
       - name: Build Linux AppImage
         if: matrix.platform == 'linux'
         run: |
           npm run build:linux
           mkdir installers
-          cp dist/*.AppImage installers/Relay-linux-x64.AppImage
+          cp dist/*.AppImage installers/Teleforge-linux-x64.AppImage
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.platform }}
@@ -79,7 +79,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(Relay-mac-arm64.dmg Relay-mac-x64.dmg Relay-windows-x64.exe Relay-linux-x64.AppImage)
+          files=(Teleforge-mac-arm64.dmg Teleforge-mac-x64.dmg Teleforge-windows-x64.exe Teleforge-linux-x64.AppImage)
           cd installers
           for file in "${files[@]}"; do
             test -f "$file"
@@ -95,7 +95,7 @@ jobs:
           if gh release view "$tag" --json isDraft > ../existing.json 2>/dev/null; then
             jq -e '.isDraft == true' ../existing.json
           else
-            gh release create "$tag" --draft --verify-tag --title "Relay $tag" "${notes[@]}"
+            gh release create "$tag" --draft --verify-tag --title "Teleforge $tag" "${notes[@]}"
           fi
           gh release upload "$tag" "${files[@]}" SHA256SUMS.txt --clobber
           gh release edit "$tag" --draft=false --latest
