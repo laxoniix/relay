@@ -151,3 +151,7 @@ Run `npm test` for isolated scheduling, Telegram response, language, update and 
 - The Apple Silicon build was exercised with real Codex prompts and simulated Telegram responses. Verify delivery on a private test channel before relying on it.
 
 The sample photograph is [NASA ISS040-E-090540](https://images-assets.nasa.gov/image/iss040e090540/iss040e090540~medium.jpg). Relay is an independent project by [laxoniix](https://github.com/laxoniix) and is not affiliated with Telegram or NASA.
+
+## License
+
+Relay is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled dependencies and the sample photograph.
