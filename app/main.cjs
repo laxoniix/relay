@@ -30,6 +30,9 @@ const links = {
   releases: repo + "/releases",
 
   father: "https://t.me/BotFather",
+  codex: "https://developers.openai.com/codex/cli/",
+  claude: "https://code.claude.com/docs/en/setup",
+  agy: "https://antigravity.google/docs/cli/",
   manager: "https://core.telegram.org/bots/features#managed-bots",
   gemini: "https://aistudio.google.com/apikey",
 };
@@ -116,7 +119,7 @@ async function addBot(token) {
   persist();
   return bot.id;
 }
-const cli = require("./codex.cjs"),
+const cli = require("./providers.cjs"),
   flows = require("./flows.cjs"),
   managed = require("./managed.cjs");
 const { randomUUID, randomBytes } = require("node:crypto");
@@ -140,14 +143,14 @@ async function generate(prompt, provider, task, schema) {
     return state.cache[key];
   }
   const ask = async (p) => {
-    must(p === "codex" || (p === "gemini" && state.ai), "aiError");
+    must(cli.clis.includes(p) || (p === "gemini" && state.ai), "aiError");
 
     state.used++;
     const usage = state.usage.find((x) => x.provider === p && x.task === task);
     if (usage) usage.count = (usage.count || 1) + 1;
     else state.usage.push({ provider: p, task, count: 1 });
     persist();
-    if (p === "codex") return cli.codex(prompt, schema);
+    if (cli.clis.includes(p)) return cli.draft(p, prompt, schema);
     const { status, data } = await request(
       "https://generativelanguage.googleapis.com/v1beta/models/" +
         state.model +
@@ -186,7 +189,7 @@ async function generate(prompt, provider, task, schema) {
   } catch (err) {
     if (
       !state.fallback ||
-      provider !== "codex" ||
+      !cli.clis.includes(provider) ||
       !state.ai ||
       err.message === "limited"
     )
@@ -281,6 +284,8 @@ async function check() {
   } catch {
     state.update = { status: "network", at: Date.now() };
   } finally {
+    if (state.update?.status === "available" && win && !win.isDestroyed())
+      win.webContents.send("update-ready", state.update.tag);
     checking = false;
     persist();
     ping();
@@ -574,10 +579,11 @@ async function handle(action, x) {
       return items;
     }
     case "cli":
-      await cli.status();
+      must(cli.clis.includes(x || "codex"));
+      await cli.status(x || "codex");
       return true;
     case "provider": {
-      must(["codex", "gemini"].includes(x.provider));
+      must([...cli.clis, "gemini"].includes(x.provider));
       state.provider = x.provider;
       state.fallback = !!x.fallback;
       state.caching = !!x.caching;
@@ -586,7 +592,27 @@ async function handle(action, x) {
     }
     case "generate":
       return generate(x.prompt, x.provider || state.provider, "compose");
+    case "feedSample": {
+      const { readFeed } = require("./sources.cjs");
+      must(Array.isArray(x) && x.length && x.length <= 6, "feedError");
+      return Promise.all(
+        x.map(async (url) => {
+          try {
+            const items = await readFeed(url);
+            if (!items.length) throw Error();
+            return { url, item: items[0] };
+          } catch {
+            return { url, error: true };
+          }
+        }),
+      );
+    }
     case "plan": {
+      must(
+        typeof x.prompt === "string" &&
+          x.prompt.trim() &&
+          x.prompt.length <= 4096,
+      );
       const old = flows.normalize(x.old, false);
       const out = await generate(
         flows.planPrompt(x.prompt, old),
@@ -594,7 +620,7 @@ async function handle(action, x) {
         "workflow",
         flows.schema,
       );
-      return flows.parsePlan(out, old);
+      return flows.parsePlan(out, old, x.prompt);
     }
     case "tryFlow": {
       const r = flows.normalize(x.flow, false);
@@ -620,10 +646,10 @@ async function handle(action, x) {
           must(state.ai, "aiError");
         if (
           r.tasks.length &&
-          r.provider === "codex" &&
+          cli.clis.includes(r.provider) &&
           !(state.fallback && state.ai)
         )
-          await cli.status();
+          await cli.status(r.provider);
       }
       r.id = old?.id || randomUUID();
       if (r.kind === "webhook")
@@ -846,11 +872,17 @@ app.whenReady().then(() => {
   engine().catch(() => {});
   setInterval(() => tick().catch(() => {}), 12000);
   tick().catch(() => {});
+  if (
+    state.update?.tag &&
+    !require("./core.cjs").newer(state.update.tag, version) &&
+    state.update.status === "available"
+  )
+    state.update.status = "current";
   const auto = () => {
     if (state.auto && Date.now() - (state.update?.at || 0) >= 86400000)
       check().catch(() => {});
   };
-  auto();
+  if (state.auto) check().catch(() => {});
   setInterval(auto, 3600000);
 });
 app.on("window-all-closed", () => app.quit());

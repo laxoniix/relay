@@ -90,6 +90,15 @@ function parseFeed(xml) {
   const plain = (v) =>
     String(v?.["#text"] ?? (typeof v === "string" ? v : ""))
       .replace(/<[^>]*>/g, " ")
+      .replace(/&#(x[0-9a-f]+|[0-9]+);/gi, (raw, n) => {
+        const point =
+          n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : Number(n);
+        return Number.isInteger(point) && point >= 32 && point <= 0x10ffff
+          ? String.fromCodePoint(point)
+          : raw;
+      })
+      .replaceAll("&quot;", '"')
+      .replaceAll("&apos;", "'")
       .replaceAll("&amp;", "&")
       .replace(/\s+/g, " ")
       .trim()

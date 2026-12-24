@@ -51,6 +51,7 @@ function template(kind = "daily") {
   return r;
 }
 function startStudio(flow, mode = "prompt") {
+  latestSample = null;
   studio = structuredClone(flow || template());
   view = mode;
   ask = result = "";
@@ -113,8 +114,8 @@ function flowHome() {
 function providerPicker(k, p) {
   return pick(
     k,
-    ["Codex CLI", "Gemini API"],
-    p === "gemini" ? 1 : 0,
+    Object.values(providerNames),
+    providerIds.indexOf(p),
     "provider",
   );
 }
@@ -144,9 +145,13 @@ function fields(r) {
     field("fDelay", "delay", r.delay, "number"),
     title("aiSteps"),
     row(...tasks.map((k) => check("task" + k, k, r.tasks.includes(k)))),
-    r.tasks.includes("translate")
-      ? field("fLanguage", "language", r.language)
-      : "",
+    ...r.tasks
+      .map((k, i) =>
+        k.startsWith("custom:") ? b(k.slice(7), "editCustom", "", i) : "",
+      )
+      .filter(Boolean),
+    b("+ " + t("customStep"), "newCustom", "quiet"),
+    r.tasks.includes("translate") ? langField(r.language) : "",
     r.tasks.length
       ? field("fInstructions", "style", r.instructions) +
           check("fCombine", "combine", r.combine)
@@ -170,9 +175,13 @@ function flowGraph(r) {
     ],
     ["delay", r.delay + " min", "fDelay"],
     ...r.tasks.map((k, i) => [
-      k,
-      "AI · " + (k === "translate" ? r.language : t(k)),
-      "task" + k,
+      k.startsWith("custom:") ? "customStep" : k,
+      k === "translate"
+        ? r.language || t("chooseLanguage")
+        : k.startsWith("custom:")
+          ? k.slice(7)
+          : "AI · " + t(k),
+      k.startsWith("custom:") ? "editCustom" + i : "task" + k,
       i,
     ]),
     ["message", r.message, "fMessage"],
@@ -199,13 +208,19 @@ function targetSelector(r) {
 function studioView() {
   let r = studio;
   const promptBox = panel(
-    title("builder"),
-    "<label>" + t("promptHint") + text("flowPrompt", ask) + "</label>",
+    title(r.id || r.kind !== "daily" ? "followup" : "aiReady"),
+    "<label>" +
+      t("promptHint") +
+      text("flowPrompt", ask).replace(h(t("write")), h(t("newsPromptHint"))) +
+      "</label>",
+    '<div id="quickPick">' + quickPick() + "</div>",
     row(
-      b("sample", "samplePrompt"),
+      b("newsExample", "newsExample"),
+      b("daily", "samplePrompt"),
       b("generatePlan", "generatePlan", "primary"),
     ),
     note("aiPlanNote"),
+    b("pickSources", "pickFeeds", "quiet"),
   );
   const visualBox = panel(
     title("visual"),
@@ -216,11 +231,14 @@ function studioView() {
         .filter((k) => !r.tasks.includes(k))
         .map((k) => b("+ " + t(k), "addStep", "", k)),
     ),
-    b("branch", "node", "", "fBranch"),
+    row(
+      b("+ " + t("customStep"), "newCustom"),
+      b("branch", "node", "", "fBranch"),
+    ),
   );
   const left =
     view === "prompt"
-      ? promptBox + studioPreview(r)
+      ? promptBox + sourceList(r) + studioPreview(r)
       : view === "simple"
         ? fields(r)
         : visualBox;
@@ -260,6 +278,8 @@ function syncForm() {
       r[k[0].toLowerCase() + k.slice(1)] =
         el.type === "number" ? Math.max(0, Number(el.value)) : el.value;
   }
+  if ($("#quickDelivery")) r.delivery = delivery[+val("quickDelivery")];
+  if ($("#quickLanguage")) r.language = val("quickLanguage");
   if ($("#flowPrompt")) ask = $("#flowPrompt").value;
   if ($("#fTarget") && $("#fTarget").selectedIndex >= 0) {
     let c = state.channels[+val("fTarget")];
@@ -267,7 +287,7 @@ function syncForm() {
     r.bot = c.bot;
   }
   if ($("#fBot")) r.bot = state.bots[+val("fBot")]?.id || "";
-  if ($("#fProvider")) r.provider = +val("fProvider") ? "gemini" : "codex";
+  if ($("#fProvider")) r.provider = providerValue("fProvider");
   if ($("#fDelivery")) {
     r.delivery = delivery[+val("fDelivery")];
     r.alternate = delivery[+val("fAlternate")];
@@ -278,6 +298,12 @@ function syncForm() {
 document.addEventListener("input", (ev) => {
   if (!studio || !ev.target.closest("main")) return;
   syncForm();
+  if (
+    ev.target.id === "quickLanguageSelect" ||
+    ev.target.id === "fLanguageSelect"
+  ) {
+    syncForm();
+  }
   if (ev.target.id === "fKind") {
     const kind = triggers[+ev.target.value];
     Object.assign(studio, { kind, source: template(kind).source });
@@ -285,18 +311,20 @@ document.addEventListener("input", (ev) => {
     syncForm();
     return;
   }
+  if (ev.target.id === "fSource") latestSample = null;
   if (ev.target.id.startsWith("task")) {
     let k = ev.target.id.slice(4);
     studio.tasks = studio.tasks.filter((v) => v !== k);
     if (ev.target.checked) {
       studio.tasks.push(k);
-      if (!studio.message.includes("{body}")) studio.message += "\n{body}";
+      addBody(studio);
     }
     render();
     return;
   }
   if ($("#budgetPreview")) $("#budgetPreview").innerHTML = estimate(studio);
-  if ($("#graph")) $("#graph").innerHTML = flowGraph(studio);
+  if ($("#graph") && ev.target.id !== "flowPrompt")
+    $("#graph").innerHTML = flowGraph(studio);
 });
 document.addEventListener("dragstart", (e) => {
   let el = e.target.closest("[data-drag]");
@@ -409,6 +437,81 @@ async function studioAction(a, id) {
       render();
       $("main").scrollTop = 0;
       break;
+    case "quickStart":
+      addNewsPreset(
+        r,
+        suggestions(ask).map((x) => x[1]),
+      );
+      r.message = "{title}\n{link}";
+      ask = "";
+      latestSample = null;
+      render();
+      break;
+    case "newsExample":
+      ask = t("newsPrompt");
+      render();
+      $("#flowPrompt").focus();
+      break;
+    case "newCustom":
+      customEditor(r.tasks.length);
+      break;
+    case "editCustom":
+      customEditor(+id);
+      break;
+    case "saveCustom": {
+      const value = val("stepPrompt");
+      if (!value) throw Error("invalid");
+      r.tasks[+id] = "custom:" + value;
+      addBody(r);
+      close();
+      render();
+      break;
+    }
+    case "saveTranslation": {
+      const language = val("modalLanguage");
+      if (!language) throw Error("invalid");
+      r.language = language;
+      if (!r.tasks.includes("translate")) r.tasks.push("translate");
+      addBody(r);
+      close();
+      render();
+      break;
+    }
+    case "pickFeeds":
+      chooseSources(r);
+      break;
+    case "applyFeeds": {
+      const selected = feedCatalog
+        .filter((_, i) => on("feed" + i))
+        .map((a) => a[1]);
+      const urls = [
+        ...new Set([
+          ...selected,
+          ...val("manualFeeds")
+            .split(",")
+            .map((v) => v.trim())
+            .filter(Boolean),
+        ]),
+      ];
+      if (
+        !urls.length ||
+        urls.length > 6 ||
+        urls.some((u) => !u.startsWith("https://"))
+      )
+        throw Error("feedError");
+      addNewsPreset(r, urls);
+      latestSample = null;
+      close();
+      render();
+      break;
+    }
+    case "checkFeeds":
+      await checkSources(r);
+      break;
+    case "storyTest":
+      close();
+      await studioAction("testFlow", "real");
+      break;
     case "samplePrompt":
       ask = t("promptSample");
       render();
@@ -420,9 +523,10 @@ async function studioAction(a, id) {
         (k) => JSON.stringify(generated[k]) !== JSON.stringify(r[k]),
       );
       studio = { ...r, ...generated };
+      latestSample = null;
       if (r.kind !== "rss" && generated.kind === "rss") {
-        studio.volume = 500;
-        studio.kept = 20;
+        studio.volume = 30;
+        studio.kept = 30;
       }
       state = await call("read");
       ask = "";
@@ -430,14 +534,14 @@ async function studioAction(a, id) {
       syncForm();
       modal(
         "changes",
-        note("checkDraft"),
-        ...changed.map((k) =>
-          short(
-            k,
-            Array.isArray(studio[k]) ? studio[k].join(", ") : String(studio[k]),
-          ),
+        shownPlan(studio, changed),
+        row(
+          b("undo", "undoPlan"),
+          studio.kind === "rss" ? b("editSources", "pickFeeds") : "",
+          studio.kind === "rss" && studio.source
+            ? b("checkSources", "checkFeeds", "primary")
+            : b("review", "close", "primary"),
         ),
-        row(b("undo", "undoPlan"), b("review", "close", "primary")),
       );
       studioAction.previous = r;
       break;
@@ -452,13 +556,29 @@ async function studioAction(a, id) {
       render();
       break;
     case "node":
+      if (id === "tasktranslate") {
+        translationEditor(r);
+        break;
+      }
+      if (id.startsWith("editCustom")) {
+        customEditor(Number(id.slice(10)));
+        break;
+      }
+      if (id === "fKind" && r.kind === "rss" && view === "visual") {
+        chooseSources(r);
+        break;
+      }
       view = "simple";
       render();
       $("#" + id)?.focus();
       break;
     case "addStep":
+      if (id === "translate") {
+        translationEditor(r);
+        break;
+      }
       r.tasks.push(id);
-      if (!r.message.includes("{body}")) r.message += "\n{body}";
+      addBody(r);
       render();
       break;
     case "dropStep":
@@ -471,14 +591,17 @@ async function studioAction(a, id) {
       render();
       break;
     case "testFlow":
+      if (id !== "real" && r.kind !== "rss") latestSample = null;
       modal(
         "test",
         field(
           "event",
           "sample",
-          r.kind === "keyword"
-            ? r.source
-            : r.include.split(",")[0] + " · " + t("exampleMessage"),
+          latestSample
+            ? latestSample.title
+            : r.kind === "keyword"
+              ? r.source
+              : r.include.split(",")[0] + " · " + t("exampleMessage"),
         ),
         pick(
           "scenario",
@@ -495,12 +618,15 @@ async function studioAction(a, id) {
       const res = await call("tryFlow", {
         flow: r,
         live: on("liveTest"),
-        event: {
-          title: value,
-          body: value,
-          link: "https://example.com/story",
-          name: "Sam",
-        },
+        event:
+          latestSample && latestSample.title === value
+            ? latestSample
+            : {
+                title: value,
+                body: value,
+                link: "https://example.com/story",
+                name: "Sam",
+              },
         scenario: ["normal", "duplicate", "withdrawn", "quota"][
           +val("scenario")
         ],
@@ -525,6 +651,10 @@ async function studioAction(a, id) {
         syncForm();
       }
       const v = studio;
+      if (v.tasks.includes("translate") && !v.language.trim()) {
+        translationEditor(v);
+        return;
+      }
       if (!v.bot || (!v.target && !["welcome", "keyword"].includes(v.kind))) {
         modal(
           "target",
@@ -587,14 +717,29 @@ async function studioAction(a, id) {
     }
     case "setProvider":
       await update("provider", {
-        provider: +val("engine") ? "gemini" : "codex",
+        provider: providerValue("engine"),
         fallback: on("fallback"),
         caching: on("caching"),
       });
       break;
     case "testCLI":
-      await call("cli");
-      toast("cliOK");
+      try {
+        await call("cli", id);
+        toast(providerNames[id] + " · " + t("cliOK"));
+      } catch (err) {
+        modal(
+          providerNames[id],
+          note(err.message),
+          '<code dir="ltr">' +
+            {
+              codex: "codex login",
+              agy: "agy login",
+              claude: "claude auth login",
+            }[id] +
+            "</code>",
+          link("setupCLI", id),
+        );
+      }
       break;
     case "attach": {
       const files = await call("pickMedia");
@@ -693,9 +838,11 @@ function importTemplate() {
 }
 function studioPreview(r) {
   const sample = {
-    title: t("exampleHeadline"),
-    body: t("exampleMessage"),
-    link: "https://example.com",
+    title: latestSample?.title || t("exampleHeadline"),
+    body:
+      latestSample?.body?.slice(0, 240) ||
+      (r.kind === "rss" ? t("storyBody") : t("exampleMessage")),
+    link: latestSample?.link || "https://example.com",
     name: "Sam",
     date: new Date().toLocaleDateString(lang()),
   };

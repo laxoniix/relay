@@ -816,7 +816,7 @@ main {
   gap: 13px;
 }
 .studio textarea {
-  min-height: 118px;
+  min-height: 134px;
 }
 .studio #flowPrompt {
   min-height: 162px;
@@ -1011,11 +1011,9 @@ dialog .row > label:not(.check) {
   flex: none;
 }
 .studio #flowPrompt {
-  min-height: 118px;
+  min-height: 134px;
 }
-.studio #flowPrompt:focus {
-  min-height: 156px;
-}
+
 .studio .canvas .step[draggable] {
   border-inline-start: 2px solid var(--accent);
 }

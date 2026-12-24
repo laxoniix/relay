@@ -68,7 +68,11 @@ Open **Templates** or **Automations → Browse templates**. No bot is required t
 
 ![Automation studio with Codex, cost estimate and editable steps](docs/builder.png)
 
-Open **Automations → Build with AI**. Try a request like this:
+Open **Automations → Build with AI**. Try “Check AI sources for news”. Select **Use suggested sources** for a link-only starting point or **Generate workflow** for a model-assisted draft. The source chooser offers eight preset feeds and accepts your own public RSS or Atom URLs. The app only uses URLs from this catalog, your existing settings or your prompt. Check live headlines to preview the first available story. This check contacts the selected sites without sending their headlines to your AI provider.
+
+Click a Translate step to choose from 22 languages or enter another language and script. Add a **Custom AI step** for text instructions such as “Explain one technical term in plain language”. Drag these steps into the desired order in Visual. Custom instruction text stays out of exported templates.
+
+For a more specific workflow, try:
 
 > Check https://www.nasa.gov/feed/ every 30 minutes. Keep stories about space, skip duplicates, summarize each in Turkish and send the original link with it. Hold every post for review.
 
@@ -87,15 +91,23 @@ Open **Automations → Build with AI**. Try a request like this:
 
 Filters run before AI. Use `{title}`, `{body}`, `{name}`, `{link}` and `{date}` in the message. AI output replaces `{body}`. If you omit it with AI steps enabled, Teleforge uses the generated text alone. A branch matches text and changes delivery to draft, review or immediate publishing. Treat feed and incoming text as untrusted. Keep approval enabled for public or sensitive channels.
 
-### Codex CLI or Gemini
+### Choose a provider
 
 ![AI providers and example activity](docs/providers.png)
 
-The two supported providers are Codex CLI and Gemini API. Claude is not connected.
+Use **Settings → AI usage** to set a default, then choose a different provider for any workflow. The CLI programs are optional and installed separately.
 
-Install the [Codex CLI](https://developers.openai.com/codex/cli/) and sign in with `codex login`. In **Settings → AI usage**, check the sign-in and choose the default provider. Teleforge uses ephemeral, read-only CLI sessions with shell tools disabled. A recent CLI with structured output support is required. Gemini uses your own API key. Cloud fallback is off by default.
+| Provider | Setup |
+| --- | --- |
+| [Codex CLI](https://developers.openai.com/codex/cli/) | Run `codex login` |
+| [Claude Code CLI](https://code.claude.com/docs/en/setup) | Run `claude auth login` |
+| [Antigravity CLI](https://antigravity.google/docs/cli/) | Run `agy login` |
+| Gemini API | Enter your own Google AI Studio key in Settings |
 
-Both providers process the data sent to them remotely. Local CLI sign-in does not mean offline inference. A workflow prompt includes its current draft. Automatic AI steps send the event text and your instructions to the selected provider. Never include secrets in prompts or feed URLs.
+Use a current CLI version with structured output support. Restart Teleforge after installing a CLI, then select **Check sign-in**. A provider can keep its own history and apply usage limits. Teleforge runs CLI requests in temporary directories and passes prompts on standard input.
+
+
+Gemini fallback is opt-in. All four providers process the data sent to them remotely. Local CLI sign-in does not mean offline inference. A workflow prompt includes its current draft. Automatic AI steps send the event text and your instructions to the selected provider. Never include secrets in prompts or feed URLs.
 
 Teleforge counts requests for information only, with no daily cutoff. The display resets at midnight UTC. Your provider’s own usage limits and pricing apply. Usage counts provider attempts separately from cache hits. For example, 500 incoming articles filtered to 20 with two combined tasks cost an estimated 20 calls per day before cache hits. Actual use depends on matching events and fallback. Failed AI jobs stay held for manual editing in Queue. Fixed rules can continue with zero AI calls. Template export includes only trigger and step types, ordering, flags and counts.
 
@@ -120,7 +132,7 @@ Use **Attach media** in New post, Schedule or Reply. Select up to ten files toge
 | Repeat a fixed text daily or weekly | Automations |
 | Reply to incoming private messages | Inbox |
 | Reuse a message across channels | Templates |
-| Configure Codex or Gemini for drafting and workflows | Settings → AI usage |
+| Configure Codex, Claude Code, AGY or Gemini for drafting and workflows | Settings → AI usage |
 | Choose a language, theme, accent and density | Settings |
 | Check stable GitHub releases automatically or on demand | Settings → Updates |
 
@@ -155,7 +167,7 @@ English is the default. Türkçe and right-to-left ئۇيغۇرچە are availabl
 
 ## Desktop builds
 
-Build on the matching operating system. The updater checks once a day by default and never installs code automatically.
+Build on the matching operating system. With automatic checks enabled, Teleforge checks at launch and daily. A new version shows an alert. Later hides that alert for 24 hours. Downloads and installation are manual.
 
 | Platform | Command | Output |
 | --- | --- | --- |

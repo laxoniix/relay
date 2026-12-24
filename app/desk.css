@@ -400,3 +400,194 @@ main.isInbox {
     padding-inline: 4px;
   }
 }
+.draftBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.draftBar button,
+.draftBar input {
+  height: 43px;
+  line-height: 1.25;
+}
+.providers > div > button {
+  margin-top: auto;
+}
+.aiPrefs .counts {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 13px;
+  gap: 4px;
+}
+.aiPrefs .counts > div {
+  align-content: start;
+  padding-inline: 9px;
+}
+.aiPrefs .counts > div small {
+  font-size: 12px;
+}
+.providers > div {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.waitNotice,
+#releaseNotice {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: var(--card, var(--panel));
+  box-shadow:
+    var(--edge),
+    0 12px 48px #0005;
+  border-radius: 13px;
+  padding: 14px 18px;
+  z-index: 15;
+}
+body > .waitNotice,
+#releaseNotice {
+  position: fixed;
+  bottom: 22px;
+  inset-inline-end: 24px;
+  max-width: min(480px, 85vw);
+}
+dialog > .waitNotice {
+  position: sticky;
+  bottom: 0;
+  background: var(--key);
+  margin-top: 14px;
+}
+.waitNotice small,
+#releaseNotice small {
+  display: block;
+}
+.waitNotice i {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-inline-end-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+body.working #releaseNotice {
+  display: none;
+}
+#releaseNotice {
+  border-inline-start: 4px solid var(--accent);
+  align-items: center;
+  bottom: auto;
+  top: 40px;
+}
+#releaseNotice button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+#releaseNotice button:last-child {
+  background: var(--accent);
+  color: var(--fg);
+}
+.feeds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.feeds label {
+  background: var(--field);
+  border-radius: 8px;
+  padding: 11px;
+}
+.languageBox {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.selectedFeeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.selectedFeeds span {
+  background: var(--field);
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.panel button[data-act="editCustom"] {
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio .step span {
+  min-width: 0;
+}
+.studio .step > button {
+  min-width: 0;
+}
+dialog details .row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+dialog details summary {
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .aiPrefs .counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waitNotice i {
+    animation: none;
+  }
+}
+
+#quickPick:empty {
+  display: none;
+}
+#quickPick .quiet {
+  padding-inline: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.step > button > small {
+  white-space: nowrap;
+  flex: none;
+  min-width: 2ch;
+}
+.studio #flowPrompt {
+  min-height: 112px;
+}
+.studio .step .row {
+  gap: 0;
+}
+.studio .step .row button {
+  padding: 5px 8px;
+}
+.studio .step > button > span {
+  flex: 1;
+}
+.aiPrefs .providers > div {
+  padding: 13px 15px;
+  gap: 5px;
+}
+.aiPrefs .providers > div button {
+  padding-block: 5px;
+}
+.aiPrefs .providers > div b {
+  font-size: 14px;
+}
+@media (max-width: 1150px) {
+  .aiPrefs .counts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

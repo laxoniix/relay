@@ -75,7 +75,13 @@ function toast(k) {
   timer = setTimeout(() => ($("output").textContent = ""), 4800);
 }
 async function call(a, x) {
-  let r = await window.relay.call(a, x);
+  let stop = waitNotice(a, x);
+  let r;
+  try {
+    r = await window.relay.call(a, x);
+  } finally {
+    stop();
+  }
   if (!r.ok) throw Error(r.code);
   return r.value;
 }
@@ -140,6 +146,7 @@ function render() {
   }[page]();
   $("main").classList.toggle("isInbox", page === "inbox");
   if (page === "inbox") restoreChat();
+  if (state.update?.status === "available") showUpdate(state.update.tag);
 }
 function settingsView() {
   let color = appearance();
@@ -376,7 +383,10 @@ function compose(schedule = false, body = "", reply = null) {
     text("body", body),
     row(b("attach"), "<small>" + h(t("mediaNote")) + "</small>"),
     "<div id=files></div>",
-    row(field("prompt", "prompt"), b("generate")),
+    '<div class="draftBar">' +
+      field("prompt", "prompt") +
+      b("generate") +
+      "</div>",
     schedule
       ? field(
           "when",
@@ -428,6 +438,12 @@ async function action(a, id) {
   switch (a) {
     default:
       return studioAction(a, id);
+    case "dismissRelease":
+      ui.snooze = { tag: $("#releaseNotice").dataset.tag, at: Date.now() };
+      save();
+      $("#releaseNotice").remove();
+      render();
+      break;
     case "switch":
       selected = ui.last = +id;
       save();
@@ -536,6 +552,10 @@ async function action(a, id) {
       compose(a === "schedule", "", a === "reply" ? p : null);
       break;
     case "generate":
+      if (!val("prompt")) {
+        $("#prompt").focus();
+        throw Error("invalid");
+      }
       if (val("prompt"))
         $("#body").value = await call("generate", { prompt: val("prompt") });
       break;
@@ -650,6 +670,10 @@ async function action(a, id) {
       useCopy(ui.templates[+id]);
       break;
     case "check":
+      ui.snooze = null;
+      save();
+      await update("check");
+      break;
     case "sync":
     case "unlink":
       await update(a);
@@ -669,6 +693,9 @@ async function action(a, id) {
       break;
   }
 }
+document.addEventListener("input", () => {
+  $("dialog .error")?.remove();
+});
 async function execute(fn) {
   if (working) return;
   working = true;
@@ -679,6 +706,7 @@ async function execute(fn) {
     let k = strings[err.message] ? err.message : "invalid";
     if ($("dialog").open) {
       $("dialog .error")?.remove();
+      $("dialog").scrollTop = 0;
       $("dialog").insertAdjacentHTML(
         "afterbegin",
         "<p class=error>" + h(t(k)) + "</p>",
@@ -727,7 +755,9 @@ document.addEventListener("change", (ev) =>
     render();
   }),
 );
+window.relay.updateReady((tag) => showUpdate(tag));
 window.relay.settings(() => {
+  if (working) return;
   close();
   navTo("settings");
 });

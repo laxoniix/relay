@@ -1,4 +1,53 @@
 const translations = `
+newsPlan|Every {minutes} minutes, check {count} sources for new stories.|Her {minutes} dakikada {count} kaynağı yeni haberler için kontrol et.|ھەر {minutes} مىنۇتتا {count} مەنبەنى يېڭى خەۋەرلەر ئۈچۈن تەكشۈرۈڭ.
+reviewPlan|I’ll put each post in your queue for approval.|Her gönderiyi onayın için kuyruğa alacağım.|ھەر يازمىنى تەستىقلىشىڭىز ئۈچۈن نۆۋەتكە قوياي.
+draftPlan|I’ll keep the results as drafts.|Sonuçları taslak olarak saklayacağım.|نەتىجىلەرنى لايىھە سۈپىتىدە ساقلايمەن.
+publishPlan|New posts will go out automatically once you enable this.|Etkinleştirdiğinde yeni gönderiler otomatik yayımlanır.|قوزغاتقاندىن كېيىن يېڭى يازمىلار ئاپتوماتىك يوللىنىدۇ.
+newsPromptHint|Try “Check AI sources for news” or “Welcome new members”.|“Yapay zekâ haberlerine bak” veya “Yeni üyeleri karşıla” yazmayı dene.|«سۈنئىي ئەقىل خەۋەرلىرىنى تەكشۈر» ياكى «يېڭى ئەزالارنى قارشى ئال» دەپ سىناپ بېقىڭ.
+quickStart|Use suggested sources|Önerilen kaynakları kullan|تەۋسىيە قىلىنغان مەنبەلەرنى ئىشلىتىش
+followup|What would you like to change?|Neyi değiştirmek istersin?|نېمىنى ئۆزگەرتمەكچىسىز؟
+aiReady|Start with an idea|Bir fikirle başla|بىر پىكىردىن باشلاڭ
+storyBody|A short preview of the story will appear here.|Haberin kısa önizlemesi burada görünür.|خەۋەرنىڭ قىسقىچە مەزمۇنى بۇ يەردە كۆرۈنىدۇ.
+setupCLI|Install or sign in|Kurulum veya giriş|قاچىلاش ياكى كىرىش
+requested|Your chosen provider will process this request.|Bu istek seçtiğin sağlayıcıya gönderilecek.|بۇ تەلەپ تاللىغان تەمىنلىگۈچىگە يوللىنىدۇ.
+translateTo|Translate into|Çeviri dili|تەرجىمە تىلى
+chooseLanguage|Choose a language|Dil seç|تىل تاللاڭ
+otherLang|Other language…|Diğer dil…|باشقا تىل…
+planning|Building your workflow…|Akış oluşturuluyor…|جەريان قۇرۇلۇۋاتىدۇ…
+drafting|Writing your draft…|Taslak yazılıyor…|لايىھە يېزىلىۋاتىدۇ…
+trying|Testing your workflow…|Akış deneniyor…|جەريان سىنىلىۋاتىدۇ…
+checkingAuth|Checking sign-in…|Oturum kontrol ediliyor…|ھېسابات تەكشۈرۈلۈۋاتىدۇ…
+readingFeeds|Checking the latest stories…|Son haberler kontrol ediliyor…|ئەڭ يېڭى خەۋەرلەر تەكشۈرۈلۈۋاتىدۇ…
+validating|Checking setup…|Kurulum denetleniyor…|تەڭشەك تەكشۈرۈلۈۋاتىدۇ…
+checkingRelease|Checking for updates…|Güncellemeler denetleniyor…|يېڭى نەشرى تەكشۈرۈلۈۋاتىدۇ…
+stillWorking|Still waiting for a response|Yanıt bekleniyor|جاۋاب كۈتۈلۈۋاتىدۇ
+installed|Installed|Yüklü sürüm|قاچىلانغان نەشرى
+later|Later|Daha sonra|كېيىن
+pickSources|Choose news sources|Haber kaynaklarını seç|خەۋەر مەنبەلىرىنى تاللاڭ
+pickHelp|Pick up to six feeds. You can also paste your own public RSS or Atom URL.|En fazla altı kaynak seç veya kendi açık RSS ya da Atom adresini gir.|ئالتە مەنبە تاللاڭ ياكى ئاممىۋى RSS ياكى Atom ئادرېسىنى چاپلاڭ.
+extraFeed|Other HTTPS feeds, separated by commas|Diğer HTTPS kaynakları, virgülle ayır|باشقا HTTPS مەنبەلىرىنى پەش بىلەن ئايرىڭ
+useSources|Use these sources|Bu kaynakları kullan|تاللانغان مەنبەلەرنى ئىشلىتىش
+needSources|Which sites should I check? Choose from the list or add a feed.|Hangi sitelere bakayım? Listeden seç veya bir kaynak ekle.|قايسى تور بېكەتلىرىنى تەكشۈرەي؟ تىزىملىكتىن تاللاڭ ياكى مەنبە قوشۇڭ.
+editSources|Change sources|Kaynakları değiştir|مەنبەلەرنى ئۆزگەرتىش
+checkSources|Check live headlines|Son başlıkları getir|يېڭى ماۋزۇلارنى تەكشۈرۈش
+sampleSafe|Latest headline from each feed. Nothing is sent to Telegram or an AI provider.|Her kaynağın son başlığı. Telegram’a veya AI sağlayıcısına iletilmez.|ھەر مەنبەنىڭ ئاخىرقى ماۋزۇسى. تېلېگرامغا ياكى ئەقلىي مۇلازىمەتكە يوللانمايدۇ.
+testStory|Test the first story|İlk haberi dene|تۇنجى خەۋەرنى سىناش
+noTasks|No AI during runs|Çalışırken AI kullanılmaz|ئىجرا قىلغاندا ئەقلىي مۇلازىمەت ئىشلىتىلمەيدۇ
+yes|Yes|Evet|ھەئە
+no|No|Hayır|ياق
+details|See all changes|Tüm değişiklikleri gör|بارلىق ئۆزگىرىشلەرنى كۆرۈش
+customStep|Custom AI step|Özel AI adımı|خاس ئەقلىي باسقۇچ
+customHelp|Describe how to change the text from the previous step. For example, keep only the three most important facts and end with a question.|Önceki adımın metnini nasıl değiştireceğini anlat. Örneğin en önemli üç bilgiyi tut ve bir soruyla bitir.|ئالدىنقى باسقۇچتىكى تېكىستنى قانداق ئۆزگەرتىشنى يېزىڭ. مەسىلەن، ئەڭ مۇھىم ئۈچ نۇقتىنى ساقلاپ، سوئال بىلەن ئاخىرلاشتۇرۇڭ.
+newsExample|AI news|Yapay zekâ haberleri|سۈنئىي ئەقىل خەۋەرلىرى
+newsPrompt|Check AI sources for news every 30 minutes. Summarize new stories, link the original and let me review before posting.|Her 30 dakikada yapay zekâ haberlerini kontrol et. Yeni haberleri Türkçe özetle, kaynak bağlantısını ekle ve yayımlamadan önce onayıma sun.|ھەر 30 مىنۇتتا سۈنئىي ئەقىل خەۋەرلىرىنى تەكشۈرۈڭ. يېڭى خەۋەرلەرنى ئۇيغۇرچە خۇلاسىلەپ، ئەسلى ئۇلانمىنى قوشۇپ، يوللاشتىن بۇرۇن ماڭا تەستىقلاتقۇزۇڭ.
+testCLI|Check sign-in|Oturumu kontrol et|ھېساباتنى تەكشۈرۈش
+cliOK|Signed in|Oturum açık|كىرىلدى
+cliMissing|CLI not found. Install the selected provider’s CLI and restart Teleforge.|CLI bulunamadı. Seçtiğin sağlayıcının CLI aracını kurup uygulamayı yeniden başlat.|CLI تېپىلمىدى. تاللانغان مۇلازىمەتنىڭ CLI قورالىنى قاچىلاپ ئەپنى قايتا قوزغىتىڭ.
+cliError|Check the selected CLI’s sign-in and version.|Seçili CLI oturumunu ve sürümünü kontrol et.|تاللانغان CLI ھېساباتى ۋە نەشرىنى تەكشۈرۈڭ.
+cliTimeout|The CLI timed out. Try a shorter prompt.|CLI zaman aşımına uğradı. İstemi kısalt.|ۋاقىت توشتى. قىسقا كۆرسەتمە بىلەن سىناڭ.
+promptHint|What should I do for you? You can start with a topic and refine the steps later.|Senin için ne yapayım? Bir konu yaz, adımları sonra düzenle.|سىز ئۈچۈن نېمە قىلاي؟ ئاۋۋال تېمىنى يېزىڭ، كېيىن باسقۇچلارنى ئۆزگەرتەلەيسىز.
+every|Check every (minutes)|Kontrol sıklığı (dakika)|تەكشۈرۈش ئارىلىقى (مىنۇت)
+suggested|Suggested workflow|Önerilen akış|تەۋسىيە قىلىنغان جەريان
 listeningHistory|New posts will appear here as the bot receives them.|Bot yeni gönderileri aldıkça burada görünecek.|بوت يېڭى يازمىلارنى قوبۇل قىلغاندا بۇ يەردە كۆرۈنىدۇ.
 searchChats|Search chats and messages|Sohbet ve mesaj ara|سۆھبەت ۋە ئۇچۇر ئىزدەش
 allBots|All bots|Tüm botlar|بارلىق بوتلار
@@ -64,7 +113,6 @@ enabled|Active|Etkin|ئىجرا بولۇۋاتىدۇ
 paused|Paused|Duraklatıldı|توختىتىلدى
 pause|Pause|Duraklat|توختىتىش
 test|Test run|Test et|سىناق
-promptHint|What should happen? Describe a new flow or edit the current one.|Ne olsun? Yeni bir akış tarif et veya mevcut akışı değiştir.|يېڭى جەرياننى تەسۋىرلەڭ ياكى ھازىرقىنى ئۆزگەرتىڭ.
 sample|Sample event|Örnek olay|ئۈلگە ۋەقە
 samplePrompt|Every day at 09:00 prepare a short welcome message for review.|Her gün 09:00’da kısa bir hoş geldin mesajı hazırlayıp onaya gönder.|ھەر كۈنى 09:00 دا قىسقا سالام خېتى تەييارلاپ تەستىققا سۇنۇڭ.
 generatePlan|Generate workflow|Akış oluştur|جەريان قۇرۇش
@@ -75,7 +123,6 @@ undo|Undo|Geri al|بىكار قىلىش
 flowTitle|Workflow name|Akış adı|جەريان ئىسمى
 trigger|Trigger|Tetikleyici|قوزغاتقۇچ
 feedURL|Feed URLs · one HTTPS address per line|Akış adresleri · her satıra bir HTTPS adresi|ھەر قۇرغا بىر HTTPS مەنبە ئادرېسى
-every|Check every (minutes)|Kontrol aralığı (dakika)|تەكشۈرۈش ئارىلىقى (مىنۇت)
 firstFeed|First sync holds one preview and skips older items. Use public HTTPS feeds only.|İlk kontrolde bir örnek onaya gelir, eski öğeler atlanır. Herkese açık HTTPS kullan.|تۇنجى تەكشۈرۈشتە بىر ئەۋرىشكە تەستىققا سۇنۇلىدۇ. ئاممىۋى HTTPS ئىشلىتىڭ.
 welcomeNote|Runs on private /start and new group members.|Özel /start ve gruba yeni katılanlar için çalışır.|شەخسىي /start ۋە يېڭى گۇرۇپپا ئەزالىرى ئۈچۈن.
 webhookNote|Enable to get a private loopback URL and access key.|Yerel adres ve erişim anahtarı için etkinleştir.|يەرلىك ئادرېس ۋە ئاچقۇچ ئېلىش ئۈچۈن قوزغىتىڭ.
@@ -107,11 +154,6 @@ perDay|AI requests / day|AI isteği / gün|كۈندىلىك ئەقلىي تەل�
 oneCall|Estimated before caching. Prompt edits count separately.|Önbellek öncesi tahmin. İstemler ayrı sayılır.|غەملەشتىن ئىلگىرىكى مۆلچەر. كۆرسەتمە ئايرىم ھېسابلىنىدۇ.
 provider|AI provider|AI sağlayıcısı|سۈنئىي ئەقىل تەمىنلىگۈچى
 cliNote|Codex uses your desktop CLI sign-in. Prompts and enabled AI inputs go to the selected provider. No fallback unless enabled.|Codex masaüstü CLI oturumunu kullanır. İstemler ve AI verisi seçilen sağlayıcıya gönderilir. Yedek varsayılan olarak kapalıdır.|Codex كومپيۇتېردىكى CLI ھېسابىڭىزنى ئىشلىتىدۇ. مەزمۇن تاللانغان تەمىنلىگۈچىگە يوللىنىدۇ.
-testCLI|Check Codex sign-in|Codex oturumunu denetle|Codex ھېسابىنى تەكشۈرۈش
-cliOK|Codex is signed in|Codex oturumu açık|Codex قا كىرىلدى
-cliMissing|Install Codex CLI and restart Teleforge.|Codex CLI kurup Teleforge’i yeniden başlat.|Codex CLI نى قاچىلاپ قايتا قوزغىتىڭ.
-cliError|Check Codex login and CLI version.|Codex oturumunu ve CLI sürümünü denetle.|Codex ھېسابى ۋە نەشرىنى تەكشۈرۈڭ.
-cliTimeout|Codex timed out. Try a shorter prompt.|Codex zaman aşımı. İstemi kısalt.|ۋاقىت توشتى. قىسقا كۆرسەتمە سىناڭ.
 fallback|Allow fallback to my Gemini project|Gerekirse Gemini projeme geç|زۆرۈر بولسا Gemini غا ئالماشتۇرۇش
 caching|Reuse identical AI results today|Aynı AI sonuçlarını bugün tekrar kullan|تەكرار نەتىجىنى قايتا ئىشلىتىش
 hits|Cache hits|Önbellek isabeti|غەملەنگەن نەتىجە
