@@ -8,20 +8,20 @@ Write a post, choose the bot, and decide when it goes out.</p>
 <a href="#download">Download</a> &nbsp; · &nbsp;
 <a href="#desktop-builds">Desktop builds</a> &nbsp; · &nbsp;
 <a href="cloud/README.md">24/7 scheduling</a> &nbsp; · &nbsp;
-<a href="https://github.com/laxoniix/relay/releases">Releases</a>
+<a href="https://github.com/laxoniix/teleforge/releases">Releases</a>
 </p>
 
 ![Teleforge on macOS showing a sample channel](docs/channel.png)
 
-**Formerly Relay.** Quit the old app before launching Teleforge. Your existing local profile stays in place. macOS may ask for Keychain access after the upgrade. The GitHub repository address is unchanged.
+**Formerly Relay.** Quit the old app before launching Teleforge. Your existing local profile stays in place. macOS may ask for Keychain access after the upgrade. The repository is now [laxoniix/teleforge](https://github.com/laxoniix/teleforge). If you use 0.3.1 or earlier, download the new installer manually once to switch the updater to the new address.
 
 **Desktop preview.** Teleforge runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
 
 ## Download
 
-[macOS Apple Silicon](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-arm64.dmg) · [macOS Intel](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-mac-x64.dmg) · [Windows x64](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-windows-x64.exe) · [Linux x64](https://github.com/laxoniix/relay/releases/latest/download/Teleforge-linux-x64.AppImage)
+[macOS Apple Silicon](https://github.com/laxoniix/teleforge/releases/latest/download/Teleforge-mac-arm64.dmg) · [macOS Intel](https://github.com/laxoniix/teleforge/releases/latest/download/Teleforge-mac-x64.dmg) · [Windows x64](https://github.com/laxoniix/teleforge/releases/latest/download/Teleforge-windows-x64.exe) · [Linux x64](https://github.com/laxoniix/teleforge/releases/latest/download/Teleforge-linux-x64.AppImage)
 
-[Release notes](https://github.com/laxoniix/relay/releases/latest) · [SHA-256 checksums](https://github.com/laxoniix/relay/releases/latest/download/SHA256SUMS.txt)
+[Release notes](https://github.com/laxoniix/teleforge/releases/latest) · [SHA-256 checksums](https://github.com/laxoniix/teleforge/releases/latest/download/SHA256SUMS.txt)
 
 The Mac apps are ad hoc signed and not notarized. The Windows installer does not have a publisher signature. On Linux, mark the AppImage executable. You can also build locally from the tagged source.
 
@@ -33,8 +33,8 @@ The Mac apps are ad hoc signed and not notarized. The Windows installer does not
 The first start downloads Electron.
 
 ```sh
-git clone https://github.com/laxoniix/relay.git
-cd relay
+git clone https://github.com/laxoniix/teleforge.git
+cd teleforge
 npm ci
 npm start
 ```

@@ -298,11 +298,12 @@ function syncForm() {
 document.addEventListener("input", (ev) => {
   if (!studio || !ev.target.closest("main")) return;
   syncForm();
-  if (
-    ev.target.id === "quickLanguageSelect" ||
-    ev.target.id === "fLanguageSelect"
-  ) {
-    syncForm();
+  if (ev.target.id === "flowPrompt") {
+    $("#quickPick").innerHTML = quickPick();
+    return;
+  }
+  if (["fMinutes", "quickDelivery"].includes(ev.target.id) && $(".plainPlan")) {
+    $(".plainPlan").outerHTML = summaryFor(studio);
   }
   if (ev.target.id === "fKind") {
     const kind = triggers[+ev.target.value];

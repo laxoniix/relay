@@ -1,12 +1,12 @@
 {
-  "name": "relay-telegram-desktop",
-  "version": "0.4.0",
+  "name": "teleforge-desktop",
+  "version": "0.4.1",
   "private": true,
   "description": "A local-first Telegram channel desk for desktop",
   "author": "laxoniix",
   "main": "app/main.cjs",
   "license": "MIT",
-  "repository": "https://github.com/laxoniix/relay.git",
+  "repository": "https://github.com/laxoniix/teleforge.git",
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",

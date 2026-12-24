@@ -98,3 +98,33 @@ test("Feed previews decode punctuation without rendering markup", () => {
   );
   assert.equal(entry.title, "What’s new — AI");
 });
+test("Typing a news topic refreshes the no-AI suggestions immediately", () => {
+  const vm = require("node:vm"),
+    fs = require("node:fs");
+  const controls = { "#quickPick": {}, "#flowPrompt": { value: "AI news" } };
+  let listeners = [];
+  const ctx = vm.createContext({
+    document: {
+      addEventListener(k, f) {
+        if (k === "input") listeners.push(f);
+      },
+    },
+    $: (key) => controls[key] || null,
+    h: (s) => s,
+    b: (k) => k,
+  });
+  for (const file of ["catalog", "guide", "studio"])
+    vm.runInContext(fs.readFileSync("app/" + file + ".js", "utf8"), ctx);
+  vm.runInContext("studio={tasks:[]}", ctx);
+  const event = {
+    target: { id: "flowPrompt", closest: () => true, matches: () => false },
+  };
+  for (const phrase of ["AI news", "yapay zekâ haberleri", "سۈنئىي ئەقىل"]) {
+    controls["#flowPrompt"].value = phrase;
+    listeners.forEach((f) => f(event));
+    assert.match(controls["#quickPick"].innerHTML, /OpenAI/);
+    controls["#flowPrompt"].value = "";
+    listeners.forEach((f) => f(event));
+    assert.equal(controls["#quickPick"].innerHTML, "");
+  }
+});

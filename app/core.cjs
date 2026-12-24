@@ -1,5 +1,5 @@
 const { randomUUID } = require("node:crypto");
-const repo = "https://github.com/laxoniix/relay";
+const repo = "https://github.com/laxoniix/teleforge";
 function must(ok, code = "invalid") {
   if (!ok) throw new Error(code);
 }
@@ -58,7 +58,7 @@ async function telegram(token, method, params = {}) {
 }
 async function releases(version) {
   let { status, data } = await request(
-    "https://api.github.com/repos/laxoniix/relay/releases/latest",
+    "https://api.github.com/repos/laxoniix/teleforge/releases/latest",
     {
       headers: {
         "User-Agent": "Teleforge-Desktop/" + version,
