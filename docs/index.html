@@ -15,13 +15,15 @@
     <header>
       <a class="brand" href="./"><img src="relay.svg" alt="" />Relay</a>
       <nav>
-        <a href="#preview">Preview</a><a href="#start">Install</a
+        <a href="#preview">Preview</a><a href="#start">Download</a
         ><a href="https://github.com/laxoniix/relay">GitHub ↗</a>
       </nav>
     </header>
     <main>
       <section class="hero">
-        <div class="eyebrow"><i></i>Desktop preview &nbsp; / &nbsp; 0.2.1</div>
+        <div class="eyebrow">
+          <i></i>Desktop app &nbsp; / &nbsp; MIT license
+        </div>
         <h1>
           Your Telegram channels,<br />
           <em>on your schedule.</em>
@@ -31,14 +33,15 @@
           runs on your computer. Add cloud scheduling only when you need it.
         </p>
         <div class="links">
-          <a class="key" href="#start">Get started</a
+          <a class="key" href="#start">Download Relay</a
           ><a href="https://github.com/laxoniix/relay">View source ↗</a>
         </div>
       </section>
       <section id="preview">
         <div class="tools" role="group" aria-label="Interface previews">
           <button data-img="builder" aria-pressed="true">Automations</button
-          ><button data-img="templates">Templates</button><button data-img="managed">Managed bots</button
+          ><button data-img="templates">Templates</button
+          ><button data-img="managed">Managed bots</button
           ><button data-img="media">Media</button
           ><button data-img="channel">Channels</button>
           <button data-img="dark">Dark</button
@@ -87,37 +90,63 @@
         </div>
       </section>
       <section id="start">
-        <div>
-          <small>Early desktop preview</small>
-          <h2>Run Relay</h2>
+        <div class="downloads">
+          <small>Latest release</small>
+          <h2>Download Relay</h2>
+          <div class="packages">
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-arm64.dmg"
+              ><span>macOS <b>Apple Silicon</b></span
+              ><small>dmg ↓</small></a
+            ><a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-x64.dmg"
+              ><span>macOS <b>Intel</b></span
+              ><small>dmg ↓</small></a
+            ><a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-windows-x64.exe"
+              ><span>Windows <b>x64</b></span
+              ><small>exe ↓</small></a
+            ><a
+              href="https://github.com/laxoniix/relay/releases/latest/download/Relay-linux-x64.AppImage"
+              ><span>Linux <b>x64</b></span
+              ><small>AppImage ↓</small></a
+            >
+          </div>
           <p>
-            macOS, including Intel and Apple Silicon, Windows x64 and Linux x64.
-            Build from source with Node.js 24 or newer.
+            <a href="https://github.com/laxoniix/relay/releases/latest"
+              >Release notes</a
+            >
+            ·
+            <a
+              href="https://github.com/laxoniix/relay/releases/latest/download/SHA256SUMS.txt"
+              >SHA-256 checksums</a
+            >
           </p>
           <p>
-            Preview builds may be unsigned. Check
-            <a href="https://github.com/laxoniix/relay/releases">Releases</a>
-            for published installers or
-            <a
-              href="https://github.com/laxoniix/relay/actions/workflows/desktop.yml"
-              >Actions</a
-            >
-            for test builds.
+            Mac builds are ad hoc signed and not notarized. Windows builds have
+            no publisher signature. On Linux, mark the AppImage executable.
           </p>
         </div>
-        <div class="terminal">
-          <div class="row">
-            <small>Terminal</small><button id="copy">Copy</button>
-          </div>
-          <pre><code>git clone https://github.com/laxoniix/relay.git
+        <div class="source">
+          <small>MIT license</small>
+          <h2>Build from source</h2>
+          <p>Use Node.js 24 or newer and npm.</p>
+          <div class="terminal">
+            <div class="row">
+              <small>Terminal</small><button id="copy">Copy</button>
+            </div>
+            <pre><code>git clone https://github.com/laxoniix/relay.git
 cd relay
 npm ci
 npm start</code></pre>
+          </div>
         </div>
       </section>
     </main>
     <footer>
-      <span>Relay by <a href="https://github.com/laxoniix">laxoniix</a></span
+      <span
+        ><a href="https://github.com/laxoniix/relay/blob/main/LICENSE">MIT</a> ·
+        Relay by <a href="https://github.com/laxoniix">laxoniix</a></span
       ><a href="https://github.com/laxoniix/relay/issues">Report an issue ↗</a>
     </footer>
     <script src="site.js"></script>

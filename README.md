@@ -5,7 +5,7 @@
 Write a post, choose the bot, and decide when it goes out.</p>
 
 <p align="center">
-<a href="#get-started">Get started</a> &nbsp; · &nbsp;
+<a href="#download">Download</a> &nbsp; · &nbsp;
 <a href="#desktop-builds">Desktop builds</a> &nbsp; · &nbsp;
 <a href="cloud/README.md">24/7 scheduling</a> &nbsp; · &nbsp;
 <a href="https://github.com/laxoniix/relay/releases">Releases</a>
@@ -13,11 +13,22 @@ Write a post, choose the bot, and decide when it goes out.</p>
 
 ![Relay on macOS showing a sample channel](docs/channel.png)
 
-**Relay 0.2.1 · Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
+**Desktop preview.** Relay runs locally by default. You need a Telegram bot and permission to post in your channel. You can explore the sample feed without a token. A cloud account and an AI key are optional.
+
+## Download
+
+[macOS Apple Silicon](https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-arm64.dmg) · [macOS Intel](https://github.com/laxoniix/relay/releases/latest/download/Relay-mac-x64.dmg) · [Windows x64](https://github.com/laxoniix/relay/releases/latest/download/Relay-windows-x64.exe) · [Linux x64](https://github.com/laxoniix/relay/releases/latest/download/Relay-linux-x64.AppImage)
+
+[Release notes](https://github.com/laxoniix/relay/releases/latest) · [SHA-256 checksums](https://github.com/laxoniix/relay/releases/latest/download/SHA256SUMS.txt)
+
+The Mac apps are ad hoc signed and not notarized. The Windows installer does not have a publisher signature. On Linux, mark the AppImage executable. You can also build locally from the tagged source.
 
 ## Get started
 
-Use Node.js 24 or newer and npm. The first start downloads Electron.
+<details>
+<summary>Build from source with Node.js 24 or newer and npm</summary>
+
+The first start downloads Electron.
 
 ```sh
 git clone https://github.com/laxoniix/relay.git
@@ -25,6 +36,8 @@ cd relay
 npm ci
 npm start
 ```
+
+</details>
 
 1. Open **Channels → Explore sample channel** to see the interface, or choose **Connect bot** to get started with your own bot.
 2. In [BotFather](https://t.me/BotFather), select an existing bot with `/mybots` or create one with `/newbot`. Paste its token only into the local connection dialog.
@@ -130,7 +143,7 @@ English is the default. Türkçe and right-to-left ئۇيغۇرچە are availabl
 
 ## Desktop builds
 
-Build on the matching operating system. These are build targets, not a guarantee of a signed installer. Check [Releases](https://github.com/laxoniix/relay/releases) for published files. The updater checks once a day by default and never installs code automatically.
+Build on the matching operating system. The updater checks once a day by default and never installs code automatically.
 
 | Platform | Command | Output |
 | --- | --- | --- |
@@ -140,6 +153,10 @@ Build on the matching operating system. These are build targets, not a guarantee
 | Linux · x64 | `npm run build:linux` | AppImage |
 
 Run `npm test` for isolated scheduling, Telegram response, language, update and Worker tests. Run `npm run pack` for an unpacked local build. Packaging does not publish a release.
+
+### Publishing a version
+
+On a reviewed commit, update the version in both npm files. Optionally add release notes in `.github/notes/vX.Y.Z.md`. Push a matching `vX.Y.Z` tag to run [Publish Relay](.github/workflows/release.yml). Normal branch pushes produce test builds only. The release workflow verifies the tag, tests the code, builds all four packages and publishes their SHA-256 checksums together. A failed build blocks publication.
 
 ## Privacy and limits
 
