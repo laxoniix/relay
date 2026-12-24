@@ -1,0 +1,101 @@
+name: Publish Relay
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15-intel, platform: mac }
+          - { runner: windows-latest, platform: windows }
+          - { runner: ubuntu-latest, platform: linux }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify version and license
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          test -s LICENSE
+      - run: npm ci
+      - run: npm test
+      - name: Build both Mac disk images and verify architectures
+        if: matrix.platform == 'mac'
+        run: |
+          bash .github/package-mac.sh x64
+          bash .github/package-mac.sh arm64
+      - name: Build Windows installer
+        if: matrix.platform == 'windows'
+        run: |
+          npm run build:windows
+          mkdir installers
+          cp dist/*.exe installers/Relay-windows-x64.exe
+      - name: Build Linux AppImage
+        if: matrix.platform == 'linux'
+        run: |
+          npm run build:linux
+          mkdir installers
+          cp dist/*.AppImage installers/Relay-linux-x64.AppImage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.platform }}
+          path: installers/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: installers
+      - name: Verify the complete set and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Relay-mac-arm64.dmg Relay-mac-x64.dmg Relay-windows-x64.exe Relay-linux-x64.AppImage)
+          cd installers
+          for file in "${files[@]}"; do
+            test -f "$file"
+            test "$(stat -c %s "$file")" -gt 10000000
+          done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          tag="$GITHUB_REF_NAME"
+          notes=(--generate-notes)
+          if test -s "../.github/notes/$tag.md"; then
+            notes=(--notes-file "../.github/notes/$tag.md")
+          fi
+          if gh release view "$tag" --json isDraft > ../existing.json 2>/dev/null; then
+            jq -e '.isDraft == true' ../existing.json
+          else
+            gh release create "$tag" --draft --verify-tag --title "Relay $tag" "${notes[@]}"
+          fi
+          gh release upload "$tag" "${files[@]}" SHA256SUMS.txt --clobber
+          gh release edit "$tag" --draft=false --latest
