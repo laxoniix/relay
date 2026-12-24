@@ -1,0 +1,32 @@
+name: Intel Mac verification
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/intel.yml']
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:mac-intel
+      - name: Verify Intel executable and disk image
+        run: |
+          binary=$(find dist -path '*/Relay.app/Contents/MacOS/Relay' -type f -print -quit)
+          lipo -verify_arch x86_64 "$binary"
+          hdiutil verify dist/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Relay-mac-intel-verified
+          path: dist/*.dmg
+          if-no-files-found: error
