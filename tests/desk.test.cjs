@@ -63,3 +63,19 @@ test("post links resolve to the channel, not the message or topic", () => {
   ])
     assert.throws(() => channelId(link));
 });
+
+test("a newly opened chat clears its badge in the current render and on reload", () => {
+  const local = { seen: {} };
+  ctx.ui = local;
+  ctx.save = () => {};
+  const thread = { key: "1:11", contact: { id: 23 }, unread: 2 };
+  ctx.markChat(thread);
+  assert.equal(thread.unread, 0);
+  assert.equal(local.seen["1:11"], 23);
+  const rerender = ctx.chats(
+    [{ id: 23, bot: "1", chat: "11", private: true }],
+    [],
+    local.seen,
+  );
+  assert.equal(rerender[0].unread, 0);
+});

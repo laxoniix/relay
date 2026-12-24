@@ -88,6 +88,7 @@ function rememberChat() {
 }
 function markChat(g) {
   if (!g?.contact) return;
+  g.unread = 0;
   ui.seen ??= {};
   if (ui.seen[g.key] === g.contact.id) return;
   ui.seen[g.key] = g.contact.id;
@@ -118,7 +119,8 @@ function chatPanels() {
     group = groups.find((g) => g.key === chatState.key) || groups[0];
   if (group) {
     chatState.key = group.key;
-    if (chatState.scroll.get(group.key) == null) markChat(group);
+    if (chatState.scroll.get(group.key) == null && !chatState.query)
+      markChat(group);
   }
   return `<div id=chatList>${groups.map(chatRow).join("") || "<p>" + h(t(chatState.query ? "notFound" : "noChats")) + "</p>"}</div><div class=conversation>${group ? chatBody(group) : "<div class=chatEmpty>" + glyph("inbox") + note(chatState.query ? "notFound" : "noChats") + "</div>"}</div>`;
 }
@@ -197,6 +199,8 @@ function chatOpen(key) {
   rememberChat();
   chatState.key = key;
   chatState.scroll.delete(key);
+  const thread = chatList().find((g) => g.key === key);
+  if (thread) markChat(thread);
   refreshChat("quickReply");
 }
 async function chatSend(key, more) {
@@ -229,7 +233,7 @@ async function chatSend(key, more) {
 document.addEventListener(
   "scroll",
   (ev) => {
-    if (ev.target.id !== "chatLog") return;
+    if (ev.target.id !== "chatLog" || chatState.query) return;
     const el = ev.target;
     if (el.scrollHeight - el.scrollTop - el.clientHeight > 30) return;
     const active = $('.chatRow[aria-pressed="true"] .badge');

@@ -408,6 +408,7 @@ function compose(schedule = false, body = "", reply = null) {
 function navTo(k) {
   if (page === "inbox") rememberChat();
   if (k !== "flows") studio = null;
+  if (k !== "inbox") chatState.query = "";
   $("main").scrollTop = 0;
   close();
   $("output").textContent = "";
