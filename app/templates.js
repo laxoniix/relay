@@ -252,10 +252,7 @@ function templatesView() {
             ),
           );
   return (
-    heading(
-      "templates",
-      row(b("importFlow"), b(lib("newMessage"), "template", "primary")),
-    ) +
+    heading("templates", b(lib("newMessage"), "template", "primary")) +
     `<div class="row libTabs">${tabs.map(([k, n], i) => b(lib(k) + " · " + n, "libraryTab", i === libraryTab ? "active" : "quiet", i)).join("")}</div>` +
     (libraryTab === 0 ? note(lib("safe")) : "") +
     (items.length

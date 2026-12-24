@@ -129,7 +129,7 @@ function render() {
   appearance();
   document.body.dataset.os = state.platform;
   $("header").innerHTML =
-    `<div class=brand><img src="../assets/relay.svg">Relay</div><nav>${nav.map((k) => b(k, "nav", k === page ? "active" : "quiet", k).replace(">" + t(k), ">" + glyph(k) + t(k))).join("")}</nav><div class=sideList>${state.channels.map((c, i) => b(c.title, "switch", i === selected && page === "channels" ? "active" : "quiet", i)).join("")}</div>${state.update?.status === "available" ? b("available", "settings", "primary", "updates") : ""}<div class="mode row"><i></i>${h(t(preview ? "demoNote" : state.cloud ? "remote" : "local"))}</div>`;
+    `<div class=brand><img src="../assets/teleforge.svg">Teleforge</div><nav>${nav.map((k) => b(k, "nav", k === page ? "active" : "quiet", k).replace(">" + t(k), ">" + glyph(k) + t(k))).join("")}</nav><div class=sideList>${state.channels.map((c, i) => b(c.title, "switch", i === selected && page === "channels" ? "active" : "quiet", i)).join("")}</div>${state.update?.status === "available" ? b("available", "settings", "primary", "updates") : ""}<div class="mode row"><i></i>${h(t(preview ? "demoNote" : state.cloud ? "remote" : "local"))}</div>`;
   $("main").innerHTML = {
     channels: channelsView,
     queue: queueView,
@@ -138,6 +138,8 @@ function render() {
     templates: templatesView,
     settings: settingsView,
   }[page]();
+  $("main").classList.toggle("isInbox", page === "inbox");
+  if (page === "inbox") restoreChat();
 }
 function settingsView() {
   let color = appearance();
@@ -167,10 +169,7 @@ function settingsView() {
         "<hr>",
         title("local"),
         note("localNote"),
-        row(
-          b("connect", "connect", "primary"),
-          b("hosting", "settings", "", "hosting"),
-        ),
+        row(connectionSummary(), b("hosting", "settings", "", "hosting")),
       ),
     appearance: () =>
       panel(
@@ -201,7 +200,7 @@ function settingsView() {
       panel(
         title("bots"),
         row(
-          b("connectNow", "connect"),
+          b(state.bots.length ? "another" : "connectNow", "connect"),
           b("managed"),
           state.bots.length ? b("add") : "",
         ),
@@ -214,7 +213,7 @@ function settingsView() {
         "<hr>",
         title("remote"),
         note("cloudNote"),
-        link("guide", "hosting"),
+        hostingGuide(),
         state.cloud
           ? short("channel", state.cloud.url) + b("disconnect", "unlink")
           : state.channels.length
@@ -229,27 +228,10 @@ function settingsView() {
               b("connectCloud", "connectCloud", "primary")
             : b("add"),
       ),
-    ai: () =>
-      panel(
-        title("ai"),
-        usage(),
-        note("aiNote"),
-        link("Google AI Studio", "gemini"),
-        state.ai
-          ? b("disconnect", "forgetKey")
-          : field("gemini", "Gemini API key", "", "password") +
-              b("save", "saveKey"),
-        short(
-          "used",
-          state.day === new Date().toISOString().slice(0, 10) ? state.used : 0,
-        ),
-        field("cap", "budget", state.cap, "number"),
-        field("model", "model", state.model),
-        b("save", "budget", "primary"),
-      ),
+    ai: providerSettings,
     updates: () =>
       panel(
-        title("Relay " + state.version),
+        title("Teleforge " + state.version),
         note(state.platform + " · " + state.arch),
         note("updateNote"),
         check("auto", "auto", state.auto),
@@ -278,9 +260,15 @@ function settingsView() {
   );
 }
 function welcome() {
+  if (state.bots.length)
+    return (
+      heading("channels", b("demo", "demo", "quiet")) +
+      `<div class=welcome><img src="../assets/teleforge.svg"><h2>${h(t("add"))}</h2>${short("connected", state.bots.map((x) => x.handle).join(" · ")) + note("admin") + row(b("add", "add", "primary"), b("bots", "settings", "quiet", "bots"))}</div>`
+    );
+
   return (
     heading("channels", b("demo", "demo", "quiet")) +
-    `<div class=welcome><img src="../assets/relay.svg"><h2>${t("empty")}</h2>${note("intro")}${row(b(state.bots.length ? "add" : "connect", state.bots.length ? "add" : "connect", "primary"), b("settings", "settings", "quiet", "bots"))}</div><div class=three>${panel(short("01", t("connect")), note("secret")) + panel(short("02", t("channel")), note("admin")) + panel(short("03", t("local")), note("localNote"))}</div>`
+    `<div class=welcome><img src="../assets/teleforge.svg"><h2>${t("empty")}</h2>${note("intro")}${row(b(state.bots.length ? "add" : "connect", state.bots.length ? "add" : "connect", "primary"), b("settings", "settings", "quiet", "bots"))}</div><div class=three>${panel(short("01", t("connect")), note("secret")) + panel(short("02", t("channel")), note("admin")) + panel(short("03", t("local")), note("localNote"))}</div>`
   );
 }
 const sample = [
@@ -311,13 +299,14 @@ function channelsView() {
           (p) =>
             `<article class=caption>${short(p.pinned ? "pin" : bot(p.bot).handle, date(p.at))}${mediaList(p.media ? [p.media] : [])}<div class=copy dir=auto>${h(p.body)}</div>${row(...["edit", p.pinned ? "unpin" : "pin", "delete"].map((k) => b(k, k, "quiet", state.posts.indexOf(p))))}</article>`,
         )
-        .join("") || panel(note("history"));
+        .join("") ||
+      panel(note(bot(c.bot)?.listen ? "listeningHistory" : "history"));
   return (
     heading(
       preview ? "Pulse Daily" : c.title,
       preview ? b("exit") : row(b("add"), b("compose", "compose", "primary")),
     ) +
-    `<div class=split><div class=stack>${feed}</div><div class=stack>${preview ? panel(title("channel"), note("demoNote"), short("channel", "@pulse_daily"), short("bot", "@pulse_news_bot"), b("connect", "connect", "primary")) : panel(channelSelect(), short("bot", bot(c.bot).handle), short("channel", c.handle), short("queue", state.jobs.filter((j) => j.bot === c.bot && j.chat === c.id && j.state !== "sent").length), b("create", "nav", "", "flows"))}${panel(title("local"), note("localNote"), b("hosting", "settings", "quiet", "hosting"))}</div></div>`
+    `<div class=split><div class=stack>${feed}</div><div class=stack>${preview ? panel(title("channel"), note("demoNote"), short("channel", "@pulse_daily"), short("bot", "@pulse_news_bot"), connectionSummary()) : panel(channelSelect(), short("bot", bot(c.bot).handle), short("channel", c.handle), short("queue", state.jobs.filter((j) => j.bot === c.bot && j.chat === c.id && j.state !== "sent").length), b("create", "nav", "", "flows"))}${panel(title("local"), note("localNote"), b("hosting", "settings", "quiet", "hosting"))}</div></div>`
   );
 }
 function queueView() {
@@ -350,23 +339,6 @@ function queueView() {
       .join("") || panel(note("none")))
   );
 }
-function inboxView() {
-  return (
-    heading("inbox") +
-    panel(note("inboxNote"), b("bots", "settings", "quiet", "bots")) +
-    state.posts
-      .map((p, i) =>
-        p.private
-          ? panel(
-              short(p.name || p.chat, date(p.at)),
-              note(p.body),
-              p.out ? "" : b("reply", "reply", "", i),
-            )
-          : "",
-      )
-      .join("")
-  );
-}
 function connect() {
   modal(
     "connectNow",
@@ -389,6 +361,7 @@ function add() {
       "bot",
     ),
     field("chat", "channel"),
+    note("postLink"),
     b("verify", "verify", "primary"),
   );
 }
@@ -433,9 +406,11 @@ function compose(schedule = false, body = "", reply = null) {
   );
 }
 function navTo(k) {
+  if (page === "inbox") rememberChat();
   if (k !== "flows") studio = null;
   $("main").scrollTop = 0;
   close();
+  $("output").textContent = "";
   page = k;
   preview = false;
   render();
@@ -456,6 +431,31 @@ async function action(a, id) {
       selected = ui.last = +id;
       save();
       navTo("channels");
+      break;
+    case "chatThread":
+      chatOpen(id);
+      break;
+    case "chatMore":
+      await chatSend(chatState.key, true);
+      break;
+    case "chatSend":
+      await chatSend(id, false);
+      break;
+    case "copyCommand":
+      await navigator.clipboard.writeText(id);
+      toast("copied");
+      break;
+    case "exportKit":
+      if (await call("exportKit")) toast("kitSaved");
+      break;
+    case "geminiSettings":
+      geminiSettings();
+      break;
+    case "saveGemini":
+      await update("configureGemini", {
+        model: val("model"),
+        key: val("gemini"),
+      });
       break;
     case "nav":
       if (id === "templates") libraryTab = 0;
@@ -571,6 +571,11 @@ async function action(a, id) {
         remote: on("remote"),
         media: attachments.map((x) => x.id),
       });
+      if (id !== "" && page === "inbox") {
+        chatState.drafts.delete(chatState.key);
+        chatState.scroll.delete(chatState.key);
+        render();
+      }
       if (scheduled) navTo("queue");
       else if (id === "") {
         selected = state.channels.findIndex(
@@ -658,12 +663,8 @@ async function action(a, id) {
       });
       break;
     }
-    case "budget":
-      await update("budget", { cap: +val("cap"), model: val("model") });
-      break;
-    case "saveKey":
     case "forgetKey":
-      await update("key", a === "saveKey" ? val("gemini") : "");
+      await update("key", "");
       break;
   }
 }
@@ -694,6 +695,13 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("change", (ev) =>
   execute(async () => {
     let { id, value, checked } = ev.target;
+    if (id === "chatScope") {
+      rememberChat();
+      chatState.filter = value;
+      chatState.listTop = 0;
+      render();
+      return;
+    }
     if (id === "language") ui.lang = +value;
     else if (id === "font") ui.size = 13 + Number(value);
     else if (["dense", "glass"].includes(id)) ui[id] = checked;
@@ -723,6 +731,14 @@ window.relay.settings(() => {
   navTo("settings");
 });
 window.relay.listen(async () => {
+  if (page === "inbox" && !working && !$("dialog").open) {
+    let fresh = await call("read");
+    if (page !== "inbox" || working || $("dialog").open) return;
+    rememberChat();
+    state = fresh;
+    refreshChat();
+    return;
+  }
   if (
     working ||
     $("dialog").open ||

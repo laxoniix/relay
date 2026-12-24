@@ -61,7 +61,7 @@ async function releases(version) {
     "https://api.github.com/repos/laxoniix/relay/releases/latest",
     {
       headers: {
-        "User-Agent": "Relay-Desktop/" + version,
+        "User-Agent": "Teleforge-Desktop/" + version,
         Accept: "application/vnd.github+json",
       },
     },
@@ -212,7 +212,23 @@ async function deliver(s, j, send, persist, now = Date.now()) {
   }
   persist();
 }
+function channelId(input) {
+  const raw = String(input).trim();
+  if (/^(@[a-zA-Z0-9_]{4,}|-100\d+)$/.test(raw)) return raw;
+  const match =
+    /^(?:https?:\/\/)?(?:www\.)?t\.me\/(?:c\/(\d+)\/\d+(?:\/\d+)?|(?:s\/)?([A-Za-z0-9_]{4,})(?:\/\d+)?)(?:\/)?(?:[?#].*)?$/i.exec(
+      raw,
+    );
+  must(
+    match &&
+      !["joinchat", "share", "proxy", "login", "addstickers"].includes(
+        match[2]?.toLowerCase(),
+      ),
+  );
+  return match[1] ? String(-1000000000000n - BigInt(match[1])) : "@" + match[2];
+}
 module.exports = {
+  channelId,
   must,
   repo,
   telegram,

@@ -40,7 +40,7 @@ async function load(url, depth = 0) {
         family: 4,
         lookup: (_name, _opts, cb) => cb(null, address, 4),
         signal: AbortSignal.timeout(12000),
-        headers: { "User-Agent": "RelayDesktop/0.2" },
+        headers: { "User-Agent": "TeleforgeDesktop/0.2" },
       },
       (res) => {
         if (

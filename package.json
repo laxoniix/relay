@@ -1,6 +1,6 @@
 {
   "name": "relay-telegram-desktop",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "A local-first Telegram channel desk for desktop",
   "author": "laxoniix",
@@ -19,13 +19,16 @@
   },
   "build": {
     "appId": "com.laxoniix.relay",
-    "productName": "Relay",
+    "productName": "Teleforge",
     "files": [
       "app/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "cloud/schema.sql",
+      "cloud/worker.mjs",
+      "cloud/wrangler.toml"
     ],
     "asar": true,
-    "artifactName": "Relay-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Teleforge-${version}-${os}-${arch}.${ext}",
     "mac": {
       "category": "public.app-category.productivity",
       "target": [
@@ -50,7 +53,7 @@
     "extraResources": [
       {
         "from": "LICENSE",
-        "to": "LICENSE-Relay.txt"
+        "to": "LICENSE-Teleforge.txt"
       },
       {
         "from": "THIRD_PARTY_NOTICES.txt",

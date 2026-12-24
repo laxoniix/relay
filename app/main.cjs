@@ -28,7 +28,7 @@ const entry = pathToFileURL(path.join(__dirname, "index.html")).href;
 const links = {
   repo,
   releases: repo + "/releases",
-  hosting: repo + "/blob/main/cloud/README.md",
+
   father: "https://t.me/BotFather",
   manager: "https://core.telegram.org/bots/features#managed-bots",
   gemini: "https://aistudio.google.com/apikey",
@@ -39,7 +39,15 @@ let win,
   state,
   busy = false,
   checking = false;
-app.setName("Relay");
+// Preserve the storage path and OS credential identity of existing installations.
+const legacyProfile = path.join(app.getPath("appData"), "Relay");
+if (
+  !app.commandLine.hasSwitch("user-data-dir") &&
+  fs.existsSync(path.join(legacyProfile, "workspace.json"))
+) {
+  app.setPath("userData", legacyProfile);
+  app.setName("Relay");
+} else app.setName("Teleforge");
 if (!app.requestSingleInstanceLock()) {
   app.quit();
   return;
@@ -133,9 +141,11 @@ async function generate(prompt, provider, task, schema) {
   }
   const ask = async (p) => {
     must(p === "codex" || (p === "gemini" && state.ai), "aiError");
-    must(state.used < state.cap, "limited");
+
     state.used++;
-    state.usage.push({ provider: p, task });
+    const usage = state.usage.find((x) => x.provider === p && x.task === task);
+    if (usage) usage.count = (usage.count || 1) + 1;
+    else state.usage.push({ provider: p, task, count: 1 });
     persist();
     if (p === "codex") return cli.codex(prompt, schema);
     const { status, data } = await request(
@@ -381,7 +391,7 @@ async function handle(action, x) {
     }
     case "channel": {
       const b = findBot(x.bot);
-      must(/^(@[a-zA-Z0-9_]{4,}|-100\d+)$/.test(x.chat), "invalid");
+      x.chat = require("./core.cjs").channelId(x.chat);
       const chat = await tg(b, "getChat", { chat_id: x.chat }),
         member = await tg(b, "getChatMember", {
           chat_id: chat.id,
@@ -686,16 +696,32 @@ async function handle(action, x) {
       return child;
     }
 
-    case "budget":
-      must(
-        Number.isInteger(x.cap) &&
-          x.cap >= 0 &&
-          x.cap < 100000 &&
-          /^gemini-[a-z0-9.-]+$/.test(x.model),
-      );
-      state.cap = x.cap;
+    case "configureGemini":
+      must(/^gemini-[a-z0-9.-]+$/.test(x.model) && (x.key || state.ai));
+      if (x.key) {
+        must(typeof x.key === "string" && x.key.length > 15, "aiError");
+        state.ai = seal(x.key);
+      }
       state.model = x.model;
       break;
+    case "exportKit": {
+      const dir = await dialog.showOpenDialog(win, {
+        properties: ["openDirectory", "createDirectory"],
+      });
+      if (dir.canceled) return false;
+      const target = fs.mkdtempSync(
+        path.join(dir.filePaths[0], "teleforge-worker-"),
+      );
+      const source = path.join(__dirname, "..", "cloud");
+      for (const file of ["schema.sql", "worker.mjs", "wrangler.toml"])
+        fs.copyFileSync(
+          path.join(source, file),
+          path.join(target, file),
+          fs.constants.COPYFILE_EXCL,
+        );
+      await shell.openPath(target);
+      return true;
+    }
     default:
       throw Error("invalid");
   }
@@ -703,6 +729,7 @@ async function handle(action, x) {
   return snapshot();
 }
 app.whenReady().then(() => {
+  app.setName("Teleforge");
   file = path.join(app.getPath("userData"), "workspace.json");
   state = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file, "utf8"))
@@ -712,10 +739,11 @@ app.whenReady().then(() => {
         posts: [],
         jobs: [],
         auto: true,
-        cap: 20,
+
         used: 0,
         model: "gemini-flash-latest",
       };
+  delete state.cap;
   state.flows ??= [];
   state.pending ??= [];
   state.caching ??= true;
@@ -734,7 +762,7 @@ app.whenReady().then(() => {
       ...(process.platform === "darwin"
         ? [
             {
-              label: "Relay",
+              label: "Teleforge",
               submenu: [
                 { role: "about" },
                 { type: "separator" },

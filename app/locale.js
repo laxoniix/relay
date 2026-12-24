@@ -1,4 +1,40 @@
 const translations = `
+listeningHistory|New posts will appear here as the bot receives them.|Bot yeni gönderileri aldıkça burada görünecek.|بوت يېڭى يازمىلارنى قوبۇل قىلغاندا بۇ يەردە كۆرۈنىدۇ.
+searchChats|Search chats and messages|Sohbet ve mesaj ara|سۆھبەت ۋە ئۇچۇر ئىزدەش
+allBots|All bots|Tüm botlar|بارلىق بوتلار
+you|You|Sen|سىز
+receiving|Updates on|Güncellemeler açık|يېڭىلانمىلار ئوچۇق
+publishingOnly|Incoming updates off|Gelen güncellemeler kapalı|يېڭىلانمىلار تاقاق
+notFound|No matching conversations|Eşleşen sohbet yok|ماس سۆھبەت تېپىلمىدى
+noChats|New conversations will appear here.|Yeni sohbetler burada görünecek.|يېڭى سۆھبەتلەر بۇ يەردە كۆرۈنىدۇ.
+replyAs|Reply as|Yanıtlayan|جاۋاب بەرگۈچى
+moreReply|Attach media or draft with AI|Medya ekle veya AI ile yaz|مېدىيا قوشۇش ياكى ئەقلىي لايىھە يېزىش
+sendMessage|Send|Gönder|يوللاش
+connected|Connected bots|Bağlı botlar|ئۇلانغان بوتلار
+another|Add another bot|Başka bot ekle|يەنە بوت قوشۇش
+postLink|Paste a public or private Telegram post link, @handle or numeric ID. Invite links cannot identify a channel.|Herkese açık veya özel gönderi bağlantısını, @adını veya sayısal kimliği yapıştır. Davet bağlantıları kullanılamaz.|ئاشكارا ياكى شەخسىي يازما ئۇلانمىسى، @نامى ياكى رەقەملىك كىملىكنى چاپلاڭ. تەكلىپ ئۇلانمىسى بولمايدۇ.
+codexAuth|Uses your desktop CLI sign-in.|Bilgisayarındaki CLI oturumunu kullanır.|كومپيۇتېردىكى CLI ھېساباتىنى ئىشلىتىدۇ.
+keySaved|API key saved on this device.|API anahtarı bu cihazda kayıtlı.|API ئاچقۇچى بۇ ئۈسكۈنىگە ساقلاندى.
+ownKey|Bring your own Google project key.|Kendi Google proje anahtarını kullan.|ئۆز Google تۈرىڭىزنىڭ ئاچقۇچىنى ئىشلىتىڭ.
+configure|Set up|Kur|تەڭشەش
+geminiConfig|Gemini settings|Gemini ayarları|Gemini تەڭشىكى
+routeNote|AI steps send their input to the selected provider.|AI adımlarının girdileri seçilen sağlayıcıya gider.|ئەقلىي باسقۇچ مەزمۇنى تاللانغان تەمىنلىگۈچىگە يوللىنىدۇ.
+today|Today’s activity|Bugünkü etkinlik|بۈگۈنكى پائالىيەت
+providerLimits|Counts are informational. Your provider’s rates and limits still apply.|Sayılar bilgi amaçlıdır. Sağlayıcının ücretleri ve sınırları geçerlidir.|سانلار پەقەت ئۇچۇر ئۈچۈن. تەمىنلىگۈچىنىڭ ھەق ۋە چەكلىمىسى يەنىلا كۈچكە ئىگە.
+getKit|Export the scheduler files|Zamanlayıcı dosyalarını çıkar|پىلانلاش ھۆججەتلىرىنى چىقىرىش
+kitHelp|You need a Cloudflare account and Node.js 24 or newer. Choose a folder below, then open a terminal inside the new folder. No GitHub download is needed.|Cloudflare hesabı ve Node.js 24 veya üstü gerekir. Klasör seç, ardından yeni klasörde terminal aç. GitHub’dan indirme gerekmez.|Cloudflare ھېساباتى ۋە Node.js 24 ياكى يېڭى نەشرى كېرەك. ھۆججەت قىسقۇچىنى تاللاپ، يېڭى قىسقۇچتا تېرمىنال ئېچىڭ.
+exportKit|Save setup files…|Kurulum dosyalarını kaydet…|قاچىلاش ھۆججەتلىرىنى ساقلاش…
+kitSaved|Setup files saved|Kurulum dosyaları kaydedildi|قاچىلاش ھۆججەتلىرى ساقلاندى
+createDB|Sign in and create the database|Oturum aç ve veritabanını oluştur|كىرىش ۋە سانلىق مەلۇمات ئامبىرى قۇرۇش
+dbHelp|Run each command separately. Approve Wrangler in your browser, then copy the database ID from the second command.|Komutları sırayla çalıştır. Tarayıcıdan Wrangler’ı onayla ve ikinci komuttaki veritabanı kimliğini kopyala.|بۇيرۇقلارنى ئايرىم ئىجرا قىلىڭ. توركۆرگۈدە Wrangler نى تەستىقلاپ، ئىككىنچى بۇيرۇقتىن ئامبار كىملىكىنى كۆچۈرۈڭ.
+deploy|Deploy your private Worker|Kendi Worker’ını dağıt|شەخسىي Worker نى ئورۇنلاشتۇرۇش
+deployHelp|Open wrangler.toml in a text editor. Replace REPLACE_WITH_YOUR_DATABASE_ID with that ID, save, then run both commands. Keep the HTTPS workers.dev address.|wrangler.toml içinde REPLACE_WITH_YOUR_DATABASE_ID yerine kimliği yaz ve kaydet. İki komutu çalıştır. HTTPS workers.dev adresini sakla.|wrangler.toml ھۆججىتىدىكى REPLACE_WITH_YOUR_DATABASE_ID نى ئامبار كىملىكىگە ئالماشتۇرۇپ ساقلاڭ، ئاندىن ئىككى بۇيرۇقنى ئىجرا قىلىڭ. HTTPS workers.dev ئادرېسىنى ساقلاڭ.
+secrets|Set three secrets|Üç gizli değer tanımla|ئۈچ مەخپىي قىممەتنى بەلگىلەش
+secretsHelp|At the hidden prompts enter the channel ID including its minus sign, the matching BotFather token, then a new random access key of at least 32 characters. Keep these private. Use one Worker per channel.|Gizli istemlerde eksi işaretiyle kanal kimliğini, ilgili BotFather anahtarını ve en az 32 karakterlik rastgele yeni erişim anahtarını gir. Gizli tut. Her kanal için bir Worker kullan.|مەخپىي كىرگۈزۈش ئورنىغا مىنۇس بەلگىسى بار قانال كىملىكى، ماس BotFather ئاچقۇچى ۋە ئاز دېگەندە 32 ھەرپلىك ئىختىيارىي يېڭى ئاچقۇچنى كىرگۈزۈڭ. مەخپىي ساقلاڭ. ھەر قانالغا بىر Worker ئىشلىتىڭ.
+finishCloud|Select the channel below. Enter the Worker URL and access key. Connect, then schedule a private test with cloud delivery selected and approval off. Refresh status in Queue.|Aşağıdan kanalı seç. Worker adresini ve erişim anahtarını gir. Bağlan, onayı kapatıp bulutta özel bir deneme planla. Kuyrukta durumu yenile.|تۆۋەندىن قانالنى تاللاپ، Worker ئادرېسى ۋە ئاچقۇچنى كىرگۈزۈڭ. ئۇلانغاندىن كېيىن بۇلۇتنى تاللاپ تەستىقنى تاقاپ سىناق قىلىڭ. نۆۋەت بېتىدە ھالەتنى يېڭىلاڭ.
+cloudLimits|Cloud jobs store scheduled text in D1. Recurring jobs use UTC intervals. Media and workflows stay local. Cancel remote schedules before disconnecting.|Planlanan metinler D1’de saklanır. Tekrarlar UTC aralıklarıyla çalışır. Medya ve akışlar yerelde kalır. Bağlantıyı kesmeden önce bulut planlarını iptal et.|پىلانلانغان تېكىست D1 دا ساقلىنىدۇ. تەكرار ۋەزىپە UTC بويىچە ئىجرا بولىدۇ. مېدىيا ۋە جەريان يەرلىكتە قالىدۇ. ئۈزۈشتىن ئىلگىرى بۇلۇت پىلانىنى بىكار قىلىڭ.
+copyCommand|Copy|Kopyala|كۆچۈرۈش
+aiNote|Use a key from your own Google project. Leave the key blank to keep the saved key.|Kendi Google projenin anahtarını kullan. Kayıtlı anahtarı korumak için alanı boş bırak.|ئۆز Google تۈرىڭىزنىڭ ئاچقۇچىنى ئىشلىتىڭ. ساقلانغان ئاچقۇچنى ساقلاپ قېلىش ئۈچۈن بوش قويۇڭ.
 importFlow|Import template|Şablon içe aktar|قېلىپ كىرگۈزۈش
 exportFlow|Export template|Şablon dışa aktar|قېلىپ چىقىرىش
 copy|Copy JSON|JSON kopyala|JSON نى كۆچۈرۈش
@@ -73,14 +109,12 @@ provider|AI provider|AI sağlayıcısı|سۈنئىي ئەقىل تەمىنلىگ
 cliNote|Codex uses your desktop CLI sign-in. Prompts and enabled AI inputs go to the selected provider. No fallback unless enabled.|Codex masaüstü CLI oturumunu kullanır. İstemler ve AI verisi seçilen sağlayıcıya gönderilir. Yedek varsayılan olarak kapalıdır.|Codex كومپيۇتېردىكى CLI ھېسابىڭىزنى ئىشلىتىدۇ. مەزمۇن تاللانغان تەمىنلىگۈچىگە يوللىنىدۇ.
 testCLI|Check Codex sign-in|Codex oturumunu denetle|Codex ھېسابىنى تەكشۈرۈش
 cliOK|Codex is signed in|Codex oturumu açık|Codex قا كىرىلدى
-cliMissing|Install Codex CLI and restart Relay.|Codex CLI kurup Relay’i yeniden başlat.|Codex CLI نى قاچىلاپ قايتا قوزغىتىڭ.
+cliMissing|Install Codex CLI and restart Teleforge.|Codex CLI kurup Teleforge’i yeniden başlat.|Codex CLI نى قاچىلاپ قايتا قوزغىتىڭ.
 cliError|Check Codex login and CLI version.|Codex oturumunu ve CLI sürümünü denetle.|Codex ھېسابى ۋە نەشرىنى تەكشۈرۈڭ.
 cliTimeout|Codex timed out. Try a shorter prompt.|Codex zaman aşımı. İstemi kısalt.|ۋاقىت توشتى. قىسقا كۆرسەتمە سىناڭ.
 fallback|Allow fallback to my Gemini project|Gerekirse Gemini projeme geç|زۆرۈر بولسا Gemini غا ئالماشتۇرۇش
 caching|Reuse identical AI results today|Aynı AI sonuçlarını bugün tekrar kullan|تەكرار نەتىجىنى قايتا ئىشلىتىش
-remaining|Requests left today|Bugün kalan istek|بۈگۈن قالغان تەلەپ
 hits|Cache hits|Önbellek isabeti|غەملەنگەن نەتىجە
-limitWarning|80% or more of the local budget used.|Yerel sınırın en az %80’i kullanıldı.|يەرلىك چەكنىڭ 80% ياكى كۆپرەكى ئىشلىتىلدى.
 normal|Normal|Normal|نورمال
 duplicate|Duplicate|Tekrar|تەكرار
 withdrawn|Withdrawn|Kaldırıldı|قايتۇرۇۋېلىندى
@@ -93,7 +127,7 @@ dryResult|Preview only. No AI calls or delivery.|Önizleme. AI isteği veya gön
 keywordMiss|Keyword not found|Anahtar kelime yok|ئاچقۇچلۇق سۆز يوق
 filtered|Filtered out|Filtrelendi|سۈزۈلدى
 needsListen|Enable incoming updates for this bot first.|Önce bu bot için güncellemeleri aç.|ئاۋۋال بوتنىڭ يېڭىلانمىسىنى ئېچىڭ.
-activation|Runs locally while Relay is open. AI inputs go to your provider. Automatic publishing skips manual review.|Relay açıkken çalışır. AI verisi sağlayıcıya gider. Otomatik gönderim onayı atlar.|Relay ئوچۇق ۋاقتىدا ئىشلەيدۇ. مەزمۇن تەمىنلىگۈچىگە يوللىنىدۇ. ئاپتوماتىك يوللاش تەستىقتىن ئۆتمەيدۇ.
+activation|Runs locally while Teleforge is open. AI inputs go to your provider. Automatic publishing skips manual review.|Teleforge açıkken çalışır. AI verisi sağlayıcıya gider. Otomatik gönderim onayı atlar.|Teleforge ئوچۇق ۋاقتىدا ئىشلەيدۇ. مەزمۇن تەمىنلىگۈچىگە يوللىنىدۇ. ئاپتوماتىك يوللاش تەستىقتىن ئۆتمەيدۇ.
 duplicateFlow|Duplicate|Kopyala|كۆپەيتىش
 stopNote|Discard pending unsent events for this workflow? Existing reviews remain.|Bekleyen olaylar silinsin mi? Onaydakiler kalır.|كۈتۈۋاتقان ۋەقەلەر ئۆچۈرۈلسۇنمۇ؟ تەستىقتىكىلەر ساقلىنىدۇ.
 preparing|Preparing|Hazırlanıyor|تەييارلىنىۋاتىدۇ
@@ -141,14 +175,14 @@ interface|Interface language|Arayüz dili|ئارايۈز تىلى
 rtl|Changes apply immediately on this device.|Değişiklikler bu cihazda hemen uygulanır.|ئۆزگەرتىشلەر بۇ ئۈسكۈنىدە دەرھال كۈچكە ئىگە بولىدۇ.
 local|Local|Yerel|يەرلىك
 remote|24/7 cloud|7/24 bulut|24 سائەتلىك بۇلۇت
-localNote|Runs on this computer while Relay is open and awake. No cloud account required.|Relay açıkken ve bilgisayar uyumuyorken çalışır. Bulut hesabı gerekmez.|Relay ئوچۇق، كومپيۇتېر ئويغاق بولغاندا ئىشلەيدۇ. بۇلۇت ھېسابى ھاجەتسىز.
+localNote|Runs on this computer while Teleforge is open and awake. No cloud account required.|Teleforge açıkken ve bilgisayar uyumuyorken çalışır. Bulut hesabı gerekmez.|Teleforge ئوچۇق، كومپيۇتېر ئويغاق بولغاندا ئىشلەيدۇ. بۇلۇت ھېسابى ھاجەتسىز.
 cloudNote|Optional. Run scheduled text posts on your own Cloudflare Worker when your computer sleeps. Only posts explicitly sent to the cloud leave this device for hosting.|İsteğe bağlı. Bilgisayar uyurken zamanlanmış metinleri kendi Cloudflare Worker servisinle gönder. Yalnızca seçilen iletiler buluta yüklenir.|ئىختىيارىي. كومپيۇتېر تاقالغاندا ئۆزىڭىزنىڭ Cloudflare Worker مۇلازىمىتىدە ۋاقىتلىق يازمىلارنى يوللاڭ. پەقەت تاللانغان يازمىلار بۇلۇتقا يوللىنىدۇ.
 guide|Setup guide|Kurulum rehberi|قاچىلاش قوللانمىسى
 connect|Connect bot|Bot bağla|بوت ئۇلاش
 connectNow|Connect an existing bot|Mevcut botu bağla|بار بولغان بوتنى ئۇلاش
 managed|Create a managed bot|Yönetilen bot oluştur|باشقۇرۇلىدىغان بوت قۇرۇش
 tokenLabel|BotFather token|BotFather anahtarı|BotFather بەلگىسى
-secret|Encrypted using the system credential store. Relay checks identity and webhook status without replacing an existing webhook.|Sistem anahtarlığıyla şifrelenir. Relay kimliği ve webhook durumunu kontrol eder, mevcut webhook değişmez.|سىستېما ئاچقۇچ ئامبىرى بىلەن شىفىرلىنىدۇ. Relay كىملىك ۋە webhook ھالىتىنى تەكشۈرىدۇ، ئەسلى تەڭشەك ئۆزگەرمەيدۇ.
+secret|Encrypted using the system credential store. Teleforge checks identity and webhook status without replacing an existing webhook.|Sistem anahtarlığıyla şifrelenir. Teleforge kimliği ve webhook durumunu kontrol eder, mevcut webhook değişmez.|سىستېما ئاچقۇچ ئامبىرى بىلەن شىفىرلىنىدۇ. Teleforge كىملىك ۋە webhook ھالىتىنى تەكشۈرىدۇ، ئەسلى تەڭشەك ئۆزگەرمەيدۇ.
 channel|Channel|Kanal|قانال
 add|Add channel|Kanal ekle|قانال قوشۇش
 verify|Verify access|Erişimi doğrula|ھوقۇقنى تەكشۈرۈش
@@ -173,11 +207,11 @@ pin|Pin|Sabitle|چوققىلاش
 unpin|Unpin|Sabitlemeyi kaldır|چوققىدىن چۈشۈرۈش
 delete|Delete|Sil|ئۆچۈرۈش
 confirmChange|Apply this change on Telegram?|Telegram’da bu değişikliği uygula?|بۇ ئۆزگەرتىش Telegram دا قوللىنىلسۇنمۇ؟
-history|Channel history starts with posts sent or received by Relay. Enable incoming updates in Settings for new activity.|Geçmiş, Relay üzerinden gönderilen veya alınan iletilerle başlar. Yeni etkinlikler için ayarlardan güncellemeleri aç.|تارىخ Relay ئارقىلىق يوللانغان ياكى قوبۇل قىلىنغان يازمىلاردىن باشلىنىدۇ. تەڭشەكتىن يېڭىلانمىلارنى ئېچىڭ.
+history|Channel history starts with posts sent or received by Teleforge. Enable incoming updates in Settings for new activity.|Geçmiş, Teleforge üzerinden gönderilen veya alınan iletilerle başlar. Yeni etkinlikler için ayarlardan güncellemeleri aç.|تارىخ Teleforge ئارقىلىق يوللانغان ياكى قوبۇل قىلىنغان يازمىلاردىن باشلىنىدۇ. تەڭشەكتىن يېڭىلانمىلارنى ئېچىڭ.
 none|Nothing here yet|Henüz bir şey yok|ھازىرچە يوق
 listening|Receive updates|Güncellemeleri al|يېڭىلانمىلارنى قوبۇل قىلىش
 hook|Another app has a webhook. Publishing only.|Başka bir uygulamanın webhook’u var. Yalnızca gönderim.|باشقا ئەپتە webhook بار. پەقەت يوللاشقا بولىدۇ.
-listenNote|Only enable if no other app polls this bot. Relay will consume pending updates and store incoming messages locally.|Yalnızca başka uygulama bu botu dinlemiyorsa aç. Relay bekleyen güncellemeleri alır ve mesajları yerel olarak saklar.|باشقا ئەپ بۇ بوتنى ئىشلەتمىگەندىلا ئېچىڭ. Relay كۈتۈۋاتقان ئۇچۇرلارنى قوبۇل قىلىپ يەرلىكتە ساقلايدۇ.
+listenNote|Only enable if no other app polls this bot. Teleforge will consume pending updates and store incoming messages locally.|Yalnızca başka uygulama bu botu dinlemiyorsa aç. Teleforge bekleyen güncellemeleri alır ve mesajları yerel olarak saklar.|باشقا ئەپ بۇ بوتنى ئىشلەتمىگەندىلا ئېچىڭ. Teleforge كۈتۈۋاتقان ئۇچۇرلارنى قوبۇل قىلىپ يەرلىكتە ساقلايدۇ.
 disconnect|Disconnect|Bağlantıyı kes|ئۇلىنىشنى ئۈزۈش
 forget|Remove this bot, its local posts and schedules? Remote jobs are not removed.|Botu, yerel iletileri ve planları kaldır? Buluttaki işler silinmez.|بوت ۋە يەرلىك يازما، پىلانلار ئۆچۈرۈلسۇنمۇ؟ بۇلۇتتىكى ۋەزىپىلەر ئۆچمەيدۇ.
 inboxNote|Private messages appear after you enable updates in Settings → Bots.|Özel mesajlar Ayarlar → Botlar bölümünden güncellemeleri açtıktan sonra görünür.|تەڭشەك ← بوتلار بۆلىكىدە يېڭىلانمىلارنى ئاچقاندىن كېيىن شەخسىي ئۇچۇرلار كۆرۈنىدۇ.
@@ -219,10 +253,8 @@ connectCloud|Connect Worker|Worker bağla|Worker ئۇلاش
 key|Private access key|Özel erişim anahtarı|شەخسىي ئۇلىنىش ئاچقۇچى
 generate|Draft with AI|Yapay zekâ ile yaz|سۈنئىي ئەقىل بىلەن يېزىش
 prompt|Describe what to write|Ne yazılacağını tarif et|نېمە يېزىشنى چۈشەندۈرۈڭ
-budget|Daily request limit|Günlük istek sınırı|كۈندىلىك تەلەپ چېكى
 model|Gemini model|Gemini modeli|Gemini مودېلى
 used|Requests today|Bugünkü istekler|بۈگۈنكى تەلەپلەر
-aiNote|Optional. Gemini uses your project for prompts and enabled AI transformations. The local budget resets at midnight UTC. No shared key.|İsteğe bağlı. Gemini, istemler ve etkin AI adımları için kendi projeni kullanır. Yerel sınır UTC gece yarısı sıfırlanır. Ortak anahtar yok.|ئىختىيارىي. Gemini كۆرسەتمە ۋە ئاپتوماتىك باسقۇچلار ئۈچۈن ئۆز تۈرىڭىزنى ئىشلىتىدۇ. يەرلىك چەك UTC يېرىم كېچىدە يېڭىلىنىدۇ. ئورتاق ئاچقۇچ يوق.
 invalid|Check the fields and try again.|Alanları kontrol edip tekrar dene.|كىرگۈزگەنلەرنى تەكشۈرۈپ قايتا سىناڭ.
 token|Check your BotFather token.|BotFather anahtarını kontrol et.|BotFather بەلگىسىنى تەكشۈرۈڭ.
 keychain|Unlock your system keychain or enable a secure credential store.|Sistem anahtarlığını aç veya güvenli anahtar deposunu etkinleştir.|سىستېما ئاچقۇچ ئامبىرىنى ئېچىڭ.

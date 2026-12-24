@@ -66,7 +66,7 @@ function flowHome() {
       "flows",
       row(
         b(lib("library"), "nav", "", "templates"),
-        b("importFlow"),
+
         b("schedule", "schedule"),
         b("create", "newFlow", "primary"),
       ),
@@ -118,33 +118,10 @@ function providerPicker(k, p) {
     "provider",
   );
 }
-function usage() {
-  const used =
-    state.day === new Date().toISOString().slice(0, 10) ? state.used : 0;
-  const records = state.usage || [];
-  const groups = (k) =>
-    [...new Set(records.map((z) => z[k]))]
-      .map((name) => short(name, records.filter((z) => z[k] === name).length))
-      .join("");
-  return panel(
-    title("provider"),
-    providerPicker("engine", state.provider),
-    note("cliNote"),
-    row(b("testCLI"), b("save", "setProvider", "primary")),
-    check("fallback", "fallback", state.fallback),
-    check("caching", "caching", state.caching),
-    short("remaining", Math.max(0, state.cap - used) + " / " + state.cap),
-    `<progress max="${Math.max(1, state.cap)}" value="${used}"></progress>`,
-    used >= state.cap * 0.8 ? note("limitWarning") : "",
-    short("hits", state.hits),
-    groups("provider"),
-    groups("task"),
-  );
-}
 function estimate(r) {
   const count = r.combine ? Number(!!r.tasks.length) : r.tasks.length;
   const daily = Math.min(+r.kept || 0, +r.volume || 0) * count;
-  return `<div class=estimate><div class="row between"><b>${daily} ${t("perDay")}</b><small>${t("remaining")} · ${Math.max(0, state.cap - state.used)}</small></div><p>${h(r.volume)} → ${Math.min(r.kept, r.volume)} × ${count} · ${t("oneCall")}</p>${daily > state.cap - state.used ? note("limitWarning") : ""}</div>`;
+  return `<div class=estimate><div class="row between"><b>${daily} ${t("perDay")}</b></div><p>${h(r.volume)} → ${Math.min(r.kept, r.volume)} × ${count} · ${t("oneCall")}</p></div>`;
 }
 function fields(r) {
   return panel(
@@ -723,7 +700,7 @@ function studioPreview(r) {
     date: new Date().toLocaleDateString(lang()),
   };
   return panel(
-    short("sample", bot(r.bot)?.handle || "Relay"),
+    short("sample", bot(r.bot)?.handle || "Teleforge"),
     '<div class="copy" dir=auto>' +
       h(
         r.message.replace(
