@@ -1,0 +1,55 @@
+{
+  "name": "relay-telegram-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first Telegram channel desk for desktop",
+  "author": "laxoniix",
+  "main": "app/main.cjs",
+  "license": "UNLICENSED",
+  "repository": "https://github.com/laxoniix/relay.git",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --publish never",
+    "build:mac-arm64": "electron-builder --mac --arm64 --publish never",
+    "build:mac-intel": "electron-builder --mac --x64 --publish never",
+    "build:windows": "electron-builder --win --x64 --publish never",
+    "build:linux": "electron-builder --linux --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.laxoniix.relay",
+    "productName": "Relay",
+    "files": [
+      "app/**/*",
+      "assets/**/*"
+    ],
+    "asar": true,
+    "artifactName": "Relay-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "identity": null,
+      "icon": "assets/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "category": "Network",
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
