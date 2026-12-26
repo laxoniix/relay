@@ -9,3 +9,20 @@ dist/
 .wrangler/
 .dev.vars*
 coverage/
+
+# Local credentials and signing material
+!.env.example
+*.jks
+*.keystore
+*.pfx
+*.mobileprovision
+*.kdbx
+*.user.js
+*.sqlite*
+.npmrc
+.netrc
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+local.properties
